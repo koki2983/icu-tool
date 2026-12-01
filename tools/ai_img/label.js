@@ -46,6 +46,7 @@ for(const L of S.labels){
   }
   let lyy=ly; if(L.side==='F'&&L.lineFrom==='below')lyy=ly+fs1*0.75; if(L.side==='F'&&L.lineFrom==='above')lyy=ly-fs1*0.75;
   g.forEach(t=>t.setAttribute('x',tx0));
+  if(L.noline){continue;}
   const ln=el('line',{x1:lx,y1:lyy,x2:px,y2:py,stroke:col,'stroke-width':2.4});svg.insertBefore(ln,svg.firstChild);
   el('circle',{cx:px,cy:py,r:5,fill:col,stroke:'#fff','stroke-width':2});
   if(mark)el('circle',{cx:px,cy:py,r:14,fill:'none',stroke:'#0f0','stroke-width':3});
