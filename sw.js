@@ -6,7 +6,7 @@
    2) 画像などは「保存してあるものを先に出し、裏で更新」。
    3) 患者データは扱わない。保存するのはアプリのファイルだけ。 */
 const CACHE='icu-tool-v1';
-const SWV=3;
+const SWV=4;
 const SHELL='./';
 const ASSETS=["img/apple-touch-icon.png", "img/ards.jpg", "img/atel.jpg", "img/bgh.jpg", "img/brain.jpg", "img/cabg3.jpg", "img/cad.jpg", "img/chf.jpg", "img/cond.jpg", "img/cor2.jpg", "img/couinaud.jpg", "img/derm.jpg", "img/ecg_af.jpg", "img/ecg_afl.jpg", "img/ecg_cavb.jpg", "img/ecg_m1.jpg", "img/ecg_m2.jpg", "img/ecg_svt.jpg", "img/ecg_tdp2.jpg", "img/ecg_vf.jpg", "img/ecg_vt2.jpg", "img/fact.jpg", "img/fax.jpg", "img/heartint.jpg", "img/heartsec.jpg", "img/heartval.jpg", "img/heartwall.jpg", "img/hydro.jpg", "img/icon-192.png", "img/icon-512.png", "img/ivc.jpg", "img/ivh.jpg", "img/kerley.jpg", "img/kidflow.jpg", "img/kidney.jpg", "img/legart.jpg", "img/lobes.jpg", "img/lungs.jpg", "img/mi.jpg", "img/neckv.jpg", "img/nephron.jpg", "img/norm.jpg", "img/pe.jpg", "img/peff.jpg", "img/ptx.jpg", "img/ptxct.jpg", "img/pulm.jpg", "img/sah.jpg", "img/sdh.jpg", "img/spine.jpg", "img/stem.jpg", "img/sysart.jpg", "img/thorabd.jpg", "img/thorv.jpg", "img/valves.jpg", "img/ventr.jpg", "manifest.webmanifest", "vendor/heart3d.js", "vendor/heart3d.glb"];
 self.addEventListener('install',e=>{
@@ -76,5 +76,6 @@ self.addEventListener('fetch',e=>{
   if(u.origin!==location.origin)return;           // 外部（動画など）は触らない
   if(u.pathname.endsWith('/sw.js'))return;
   if(u.pathname.includes('/docs/'))return;          // 発表資料は保存しない
-  e.respondWith(isShell(req)?shell(e):u.pathname.includes('/vendor/')?fresh(e):asset(e));
+  // ?v= の付いた画像（作り直した絵）も最新を取る。保存版は検索部分を無視して引くので、そのままだと古い絵が出るため
+  e.respondWith(isShell(req)?shell(e):(u.pathname.includes('/vendor/')||/[?&]v=/.test(u.search))?fresh(e):asset(e));
 });
