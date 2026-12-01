@@ -125,7 +125,7 @@
 4. 送る内容：phase（pre／post／test）、id（端末の番号 8 文字）、at、b（版）、again（答え直し）、ans（回答の JSON 文字列）、use（利用の記録。運用後で本人がチェックしたときだけ）
 5. Excel の列（見出しは「列1〜列5」のまま書きかえない）：
    列1 受信日時：convertFromUtc(utcNow(),'Tokyo Standard Time','yyyy-MM-dd HH:mm')／列2 種類：triggerBody()?['phase']／列3 番号：triggerBody()?['id']／列4 回答：triggerBody()?['ans']／列5 全部：string(triggerBody())
-6. 帯：`SV_WIN` に期間を書くと、その期間だけアプリの下に「アンケートに答える」が出る（回答済みの端末には出ない。× で今日は隠す）
+6. 帯：`SV_WIN` に期間を書くと、その期間だけアプリの下に「ICU 看護師の方へ：アンケート」が出る。出さない端末：回答済み、確認モードを一度でも使った（記号 N・T は例外で出す）、帯の「ICU 看護師ではない（今後出さない）」を押した（'svnot'）。× は今日だけ隠す
 7. 集計のとき：phase が test の行、again のある番号の古い行を外す。運用前と運用後は id で結ぶ
 8. テスト：`node tools/確認/survey_t.js <アプリのURL>`（受け取り口は横取りして、実際には送らない）
 9. 画面に「番号を付けて送る」「Excel にだけ届く」と書いてある。黙って結ぶ作りにしない
