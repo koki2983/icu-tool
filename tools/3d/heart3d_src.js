@@ -1,44 +1,27 @@
-/* 冠動脈の 3D 模型（2026-12-01 試作）
-   目的：AHA 分類の 1〜15 の場所を、心臓を回しながら立体で確かめられるようにする。
-   作り：three.js で心臓を単純な形で組み立てる（実物の CT から作った形ではない。位置関係を覚えるための模型）。
-   ビルド：tools/3d/build.sh → vendor/heart3d.js（アプリは図を開いて「3D で見る」を押したときだけ読む）
+/* 冠動脈の 3D 模型（2026-12-01 試作・実物の形の版）
+   目的：AHA 分類の 1〜15 の場所を、実物に近い心臓を回しながら立体で確かめられるようにする。
+   形のデータ：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+     （人の CT・MRI から作られた形。細かさを減らし、冠動脈を AHA の区域ごとに分けて使っている。作り方は tools/3d/README.txt）
+   ビルド：tools/3d/build.sh → vendor/heart3d.js と vendor/heart3d.glb（アプリは「3D で見る」を押したときだけ読む）
    番号の説明文は、アプリの本文（「AHA 分類：番号と場所」の節）を受け取って出す。ここには書かない（本文と食い違わないように） */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import LABELS from './labels.json';
 
 const D = Math.PI / 180;
-const COL = { rca: 0xC62828, lmt: 0x263238, lad: 0x00838F, lcx: 0x2E7D32 };
+/* 区域 → 系統（札の色と、色分けのときの血管の色） */
+const SYS = { '1': 'rca', '2': 'rca', '3': 'rca', '4PD': 'rca', '4AV': 'rca', rca_minor: 'rca',
+  '5': 'lmt', '6': 'lad', '7': 'lad', '8': 'lad', '9': 'lad', '10': 'lad', lad_minor: 'lad',
+  '11': 'lcx', '12': 'lcx', '13': 'lcx', '14': 'lcx' };
 const CSS = { rca: '#C62828', lmt: '#263238', lad: '#00838F', lcx: '#2E7D32' };
-
-/* 心室の表面：θ（0＝左、90＝前、180＝右、270＝後ろ）、t（0＝心基部、1＝心尖） */
-function S(th, t, k = 1) {
-  const y = 0.35 - 1.75 * t;
-  const r = Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), 0.55);
-  return new THREE.Vector3(r * Math.cos(th * D) * k, y, 0.82 * r * Math.sin(th * D) * k);
-}
-const ON = 1.035; // 血管は表面から少し浮かせる
-/* 表面に沿う道：[θ,t] の点を細かくつないで曲線にする */
-function surf(pairs, n = 40) {
-  const pts = [];
-  for (let i = 0; i < pairs.length - 1; i++) {
-    const [a1, b1] = pairs[i], [a2, b2] = pairs[i + 1];
-    for (let j = 0; j < n; j++) { const f = j / n; pts.push(S(a1 + (a2 - a1) * f, b1 + (b2 - b1) * f, ON)); }
-  }
-  const [a, b] = pairs[pairs.length - 1]; pts.push(S(a, b, ON));
-  return pts;
-}
-function tube(points, radius, color, opts = {}) {
-  const curve = new THREE.CatmullRomCurve3(points);
-  const g = new THREE.TubeGeometry(curve, Math.max(24, points.length * 2), radius, 10, false);
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.05, transparent: !!opts.ghost, opacity: opts.ghost ? 0.25 : 1 });
-  const mesh = new THREE.Mesh(g, m); mesh.userData.curve = curve; return mesh;
-}
-function blob(c, s, color, rough = 0.7) {
-  const g = new THREE.SphereGeometry(1, 40, 28);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: rough }));
-  m.position.set(...c); m.scale.set(...s); return m;
-}
+const CODE = { rca: 0xD32F2F, lmt: 0x37474F, lad: 0x00897B, lcx: 0x43A047 };
+/* 実物に近い色：心筋は暗い赤、血管は少し明るく、大血管は白っぽい */
+const REAL = { muscle: 0x6E2420, atrium: 0x7A2E28, artery: 0xA8483A, aorta: 0xCFA294, pa: 0xC49388, vc: 0x5A3A4C, pv: 0x86443C, vein: 0x4A3656 };
+const ORDER = ['1', '2', '3', '4PD', '4AV', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
 
 export function mount(el, segText = {}) {
   el.innerHTML = '';
@@ -47,6 +30,7 @@ export function mount(el, segText = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(W(), H());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.domElement.style.touchAction = 'none';
   el.appendChild(renderer.domElement);
   const lr = new CSS2DRenderer();
@@ -55,148 +39,126 @@ export function mount(el, segText = {}) {
   el.appendChild(lr.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, W() / H(), 0.1, 100);
-  camera.position.set(0, 0.2, 8.2);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+  const camera = new THREE.PerspectiveCamera(30, W() / H(), 0.1, 100);
+  camera.position.set(0, 0.15, 11);
   scene.add(camera);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x775555, 1.1));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, 3, 4); camera.add(key);
+  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(2, 3, 4); camera.add(key);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x553333, 0.5));
 
-  const heart = new THREE.Group();
-  heart.rotation.set(-22 * D, 0, 40 * D, 'XYZ'); // 心尖を左前下へ
-  scene.add(heart);
+  const msg = document.createElement('div');
+  msg.textContent = '模型を読み込み中…';
+  Object.assign(msg.style, { position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', color: '#607D8B' });
+  el.appendChild(msg);
 
-  /* 心室 */
-  {
-    const NT = 72, NS = 48, pos = [], idx = [];
-    for (let i = 0; i <= NS; i++) for (let j = 0; j <= NT; j++) { const p = S(j / NT * 360, i / NS); pos.push(p.x, p.y, p.z); }
-    for (let i = 0; i < NS; i++) for (let j = 0; j < NT; j++) {
-      const a = i * (NT + 1) + j, b = a + NT + 1; idx.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    heart.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xC9705F, roughness: 0.75, side: THREE.DoubleSide })));
-    // 心室中隔の溝（前・後ろ）を少し暗い線で
-    heart.add(tube(surf([[75, 0.05], [75, 0.97]]).map(p => p.multiplyScalar(0.995)), 0.012, 0x9E4B3E));
-  }
-  /* 心房と大血管（位置関係の目安） */
-  heart.add(blob([-0.74, 0.48, 0.02], [0.5, 0.5, 0.56], 0xB55E52));          // 右房
-  heart.add(blob([-0.55, 0.78, 0.42], [0.22, 0.16, 0.18], 0xB55E52));        // 右心耳
-  heart.add(blob([0.25, 0.52, -0.58], [0.62, 0.4, 0.45], 0xB86456));         // 左房
-  heart.add(blob([0.78, 0.55, 0.22], [0.25, 0.14, 0.2], 0xB86456));          // 左心耳
-  const vessel = (pts, r, color) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    return new THREE.Mesh(new THREE.TubeGeometry(c, 60, r, 18, false), new THREE.MeshStandardMaterial({ color, roughness: 0.55 })); };
-  heart.add(vessel([[0, 0.3, 0.05], [0, 1.0, 0.1], [0.1, 1.55, 0], [0.35, 1.8, -0.35], [0.55, 1.6, -0.72], [0.6, 0.8, -0.86]], 0.24, 0xD9776A)); // 大動脈
-  heart.add(vessel([[0.32, 0.3, 0.42], [0.42, 0.95, 0.46], [0.5, 1.25, 0.15]], 0.22, 0x7E9BD6));  // 肺動脈幹
-  heart.add(vessel([[0.5, 1.25, 0.15], [0.75, 1.32, -0.05], [1.0, 1.3, -0.25]], 0.13, 0x7E9BD6));
-  heart.add(vessel([[0.5, 1.25, 0.15], [0.1, 1.22, -0.25], [-0.6, 1.15, -0.25]], 0.13, 0x7E9BD6));
-  heart.add(vessel([[-0.62, 0.7, -0.08], [-0.64, 1.75, -0.12]], 0.17, 0x7E9BD6)); // 上大静脈
-  heart.add(vessel([[-0.58, 0.1, -0.35], [-0.6, -0.65, -0.48]], 0.18, 0x7E9BD6)); // 下大静脈
-
-  /* 冠動脈：番号ごとに道を決める */
-  const AV = 0.04;
-  const segs = []; // {id, sys, mesh, label}
-  const add = (id, sys, pts, r, opt = {}) => { const m = tube(pts, r, COL[sys], opt); heart.add(m); segs.push({ id, sys, mesh: m, opt }); return m; };
-  const A0 = new THREE.Vector3(-0.12, 0.6, 0.3), A1 = new THREE.Vector3(0.14, 0.6, 0.08);
-  // RCA（右冠動脈）
-  const rcaStart = [A0, new THREE.Vector3(-0.35, 0.55, 0.55), ...surf([[130, AV], [165, AV]])];
-  add('1', 'rca', rcaStart, 0.05);
-  add('2', 'rca', surf([[165, AV], [195, AV]]), 0.05);
-  const rca3R = add('3', 'rca', surf([[195, AV], [250, AV]]), 0.045, { dom: 'R' });
-  const rca3L = add('3', 'rca', surf([[195, AV], [215, AV]]), 0.045, { dom: 'L' });
-  add('4PD', 'rca', surf([[250, AV], [252, 0.35], [255, 0.75]]), 0.034, { dom: 'R' });
-  add('4AV', 'rca', surf([[250, AV], [292, AV]]), 0.03, { dom: 'R' });
-  add('AM', 'rca', surf([[195, AV], [198, 0.3], [200, 0.6]]), 0.022, { minor: true });
-  // LMT（左主幹部）
-  const B = S(60, 0.02, ON);
-  add('5', 'lmt', [A1, new THREE.Vector3(0.3, 0.52, 0.18), B], 0.065);
-  // LAD（左前下行枝）
-  add('6', 'lad', [B, ...surf([[70, 0.06], [75, 0.22]])], 0.05);
-  add('7', 'lad', surf([[75, 0.22], [75, 0.5]]), 0.045);
-  add('8', 'lad', surf([[75, 0.5], [78, 0.8], [90, 0.97], [230, 0.97], [250, 0.9]]), 0.038);
-  add('9', 'lad', surf([[75, 0.18], [55, 0.35], [40, 0.55]]), 0.03);
-  add('10', 'lad', surf([[75, 0.45], [58, 0.62], [45, 0.8]]), 0.026);
-  // LCX（左回旋枝）
-  add('11', 'lcx', [B, ...surf([[50, AV], [25, AV]])], 0.05);
-  add('12', 'lcx', surf([[25, AV], [20, 0.35], [15, 0.7]]), 0.032);
-  add('13', 'lcx', surf([[25, AV], [-40, AV]]), 0.042, { dom: 'R' });
-  add('13', 'lcx', surf([[25, AV], [-110, AV]]), 0.042, { dom: 'L' });
-  add('14', 'lcx', surf([[-40, AV], [-55, 0.3], [-60, 0.55]]), 0.03);
-  add('15', 'lcx', surf([[-110, AV], [-107, 0.35], [-105, 0.75]]), 0.034, { dom: 'L' });
-
-  /* 番号の札 */
+  /* 番号を押したときの説明 */
   const info = document.createElement('div');
   Object.assign(info.style, { position: 'absolute', left: '6px', right: '6px', top: '44px', background: 'rgba(255,255,255,.94)', color: '#1F2A44', border: '1px solid #cfd8dc', borderRadius: '10px', padding: '6px 8px', fontSize: '12.5px', lineHeight: '1.5', display: 'none', zIndex: '3' });
   el.appendChild(info);
-  const showInfo = (id, sys) => {
-    const t = segText[id] || '';
-    info.innerHTML = `<b style="color:${CSS[sys]}">#${id}</b> ${t ? t.replace(/</g, '&lt;') : ''}`;
-    info.style.top = ((bar ? bar.offsetHeight : 34) + 12) + 'px';
-    info.style.display = '';
+
+  const heart = new THREE.Group(); scene.add(heart);
+  const segMesh = {}, mats = [];
+  let coded = false, picked = null;
+  const paint = () => {
+    Object.entries(segMesh).forEach(([id, m]) => {
+      const sys = SYS[id];
+      m.material.color.setHex(coded ? CODE[sys] : REAL.artery);
+      m.material.emissive.setHex(id === picked ? 0xFFC107 : 0x000000);
+      m.material.emissiveIntensity = id === picked ? 0.9 : 0;
+    });
   };
+  const showInfo = id => {
+    const t = segText[id] || '';
+    info.innerHTML = `<b style="color:${CSS[SYS[id]]}">#${id}</b> ${t ? t.replace(/</g, '&lt;') : ''}`;
+    info.style.top = (bar.offsetHeight + 12) + 'px';
+    info.style.display = '';
+    picked = id; paint();
+  };
+
   const labels = [];
-  const mkLabel = (text, color, small) => {
+  const mkLabel = (text, color) => {
     const d = document.createElement('div');
     d.textContent = text;
-    Object.assign(d.style, small
-      ? { font: '600 10px sans-serif', color: '#455A64', background: 'rgba(255,255,255,.75)', padding: '1px 4px', borderRadius: '6px', pointerEvents: 'none', whiteSpace: 'nowrap' }
-      : { font: '700 11px sans-serif', color, background: '#fff', border: `2px solid ${color}`, borderRadius: '999px', minWidth: '20px', height: '20px', lineHeight: '16px', textAlign: 'center', padding: '0 3px', pointerEvents: 'auto', cursor: 'pointer', boxSizing: 'border-box' });
+    Object.assign(d.style, { font: '700 11px sans-serif', color, background: '#fff', border: `2px solid ${color}`, borderRadius: '999px', minWidth: '20px', height: '20px', lineHeight: '16px', textAlign: 'center', padding: '0 3px', pointerEvents: 'auto', cursor: 'pointer', boxSizing: 'border-box' });
     return d;
   };
-  segs.forEach(s => {
-    if (s.opt.minor) return;
-    const p = s.mesh.userData.curve.getPoint(0.55).clone().multiplyScalar(1.07);
-    const d = mkLabel(s.id, CSS[s.sys]);
-    d.addEventListener('click', e => { e.stopPropagation(); showInfo(s.id, s.sys); });
-    d.addEventListener('pointerdown', e => e.stopPropagation());
-    const o = new CSS2DObject(d); o.position.copy(p); heart.add(o);
-    labels.push({ o, d, seg: s });
-  });
-  const place = [['大動脈', [0.05, 1.95, 0]], ['肺動脈', [0.6, 1.0, 0.75]], ['右房', [-1.25, 0.5, 0.2]], ['左房', [0.6, 0.6, -1.0]], ['心尖部', [0.05, -1.8, 0]]];
-  place.forEach(([t, p]) => { const o = new CSS2DObject(mkLabel(t, '', true)); o.position.set(...p); heart.add(o); labels.push({ o, d: o.element, small: true }); });
-
-  /* 優位性（右優位・左優位）の切り替え */
-  let dom = 'R';
-  const applyDom = () => {
-    segs.forEach(s => { const v = !s.opt.dom || s.opt.dom === dom; s.mesh.visible = v; });
-    labels.forEach(l => { if (l.seg) l.o.visible = l.seg.mesh.visible; });
-  };
-  applyDom();
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.12;
-  controls.minDistance = 4.5; controls.maxDistance = 12; controls.target.set(0, 0.1, 0);
+  controls.minDistance = 5; controls.maxDistance = 16; controls.target.set(0, 0.15, 0);
   controls.update();
-  renderer.domElement.addEventListener('pointerdown', () => { info.style.display = 'none'; });
+  renderer.domElement.addEventListener('pointerdown', () => { info.style.display = 'none'; picked = null; paint(); });
 
-  /* ボタン：向きと優位性 */
+  /* ボタン：向き・色・静脈 */
   const bar = document.createElement('div');
   Object.assign(bar.style, { position: 'absolute', top: '6px', left: '6px', right: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px', zIndex: '3' });
   const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'small';
     Object.assign(b.style, { fontSize: '11px', padding: '3px 8px' }); b.onclick = e => { e.stopPropagation(); f(b); }; bar.appendChild(b); return b; };
-  const view = (az, el2) => { const r = camera.position.distanceTo(controls.target);
-    const v = new THREE.Vector3(r * Math.sin(az * D) * Math.cos(el2 * D), r * Math.sin(el2 * D), r * Math.cos(az * D) * Math.cos(el2 * D));
+  const view = (az, e2) => { const r = camera.position.distanceTo(controls.target);
+    const v = new THREE.Vector3(r * Math.sin(az * D) * Math.cos(e2 * D), r * Math.sin(e2 * D), r * Math.cos(az * D) * Math.cos(e2 * D));
     camera.position.copy(controls.target).add(v); controls.update(); };
-  btn('前', () => view(0, 2)); btn('左（側壁）', () => view(80, 5)); btn('下（下壁）', () => view(-20, -70)); btn('後ろ', () => view(180, 5));
-  btn('左優位にする', b => { dom = dom === 'R' ? 'L' : 'R'; b.textContent = dom === 'R' ? '左優位にする' : '右優位に戻す'; applyDom(); });
+  btn('前', () => view(0, 0)); btn('左（側壁）', () => view(95, 5)); btn('下（下壁）', () => view(10, -80)); btn('後ろ', () => view(180, 0));
+  btn('色分け', b => { coded = !coded; b.textContent = coded ? '実物の色' : '色分け'; paint(); });
+  let veinMesh = null;
+  btn('静脈も見る', b => { if (!veinMesh) return; veinMesh.visible = !veinMesh.visible; b.textContent = veinMesh.visible ? '静脈を消す' : '静脈も見る'; });
   el.appendChild(bar);
 
-  /* 裏側の札は薄くする */
-  const center = new THREE.Vector3(0, -0.3, 0), wp = new THREE.Vector3(), wc = new THREE.Vector3(), cd = new THREE.Vector3();
+  const mat = (hex, o = {}) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, roughness: 0.48, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffc8b8) }, o)); mats.push(m); return m; };
+  const BASE = { 'b-ventricle': REAL.muscle, 'b-ra': REAL.atrium, 'b-la': REAL.atrium, 'b-aorta': REAL.aorta, 'b-pa': REAL.pa, 'b-vc': REAL.vc, 'b-pv': REAL.pv };
+
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.load(new URL('./heart3d.glb', import.meta.url).href, g => {
+    msg.remove();
+    const root = g.scene;
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const nm = (o.name || '').replace(/_\d+$/, '');
+      if (nm === 'x-proxy') { o.visible = false; o.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); proxy = o; return; }
+      o.geometry.computeVertexNormals();
+      if (BASE[nm] != null) { o.material = mat(BASE[nm], nm === 'b-aorta' || nm === 'b-pa' ? { roughness: 0.4, clearcoat: 0.7 } : {}); return; }
+      const id = nm.replace(/^s-/, '');
+      if (id === 'vein') { o.material = mat(REAL.vein, { roughness: 0.4 }); o.visible = false; veinMesh = o; return; }
+      o.material = mat(REAL.artery, { roughness: 0.38, clearcoat: 0.8 });
+      if (SYS[id]) segMesh[id] = o;
+    });
+    heart.add(root);
+    ORDER.forEach(id => {
+      const L = LABELS[id]; if (!L) return;
+      const d = mkLabel(id, CSS[SYS[id]]);
+      d.addEventListener('click', e => { e.stopPropagation(); showInfo(id); });
+      d.addEventListener('pointerdown', e => e.stopPropagation());
+      const o = new CSS2DObject(d); o.position.set(...L.p); heart.add(o);
+      labels.push({ o, d, n: new THREE.Vector3(...L.n) });
+    });
+    paint();
+  }, undefined, () => { msg.textContent = '模型を読み込めませんでした。電波のよいところで開き直してください。'; });
+
+  /* 心臓の陰に隠れた札は薄くする（カメラから札まで光線を飛ばし、手前に心臓の面があるか見る。
+     軽い代わりの形（x_proxy）で調べ、向きが変わったときだけ数える） */
+  let proxy = null;
+  const ray = new THREE.Raycaster(), wp = new THREE.Vector3(), cd = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0);
+  let lastT = 0;
   const fade = () => {
-    heart.localToWorld(wc.copy(center));
-    cd.copy(camera.position).sub(wc).normalize();
-    labels.forEach(l => { l.o.getWorldPosition(wp); const dot = wp.sub(wc).normalize().dot(cd);
-      l.d.style.opacity = dot < -0.1 ? (l.small ? '0' : '0.18') : '1'; });
+    if (!proxy || !labels.length) return;
+    const now = performance.now();
+    if (camera.position.distanceToSquared(last) < 1e-5 || now - lastT < 120) return;
+    last.copy(camera.position); lastT = now;
+    labels.forEach(l => { l.o.getWorldPosition(wp); cd.copy(wp).sub(camera.position); const dist = cd.length(); cd.normalize();
+      ray.set(camera.position, cd); ray.far = dist;
+      const hit = ray.intersectObject(proxy, false)[0];
+      l.d.style.opacity = hit && hit.distance < dist - 0.14 ? '0.18' : '1'; });
   };
   const ro = new ResizeObserver(() => { camera.aspect = W() / H(); camera.updateProjectionMatrix(); renderer.setSize(W(), H()); lr.setSize(W(), H()); });
   ro.observe(el);
   let alive = true;
+  const stop = () => { alive = false; ro.disconnect(); renderer.dispose(); pm.dispose(); };
   const loop = () => {
     if (!alive) return;
-    if (!el.isConnected) { alive = false; ro.disconnect(); renderer.dispose(); return; }
+    if (!el.isConnected) { stop(); return; }
     controls.update(); fade(); renderer.render(scene, camera); lr.render(scene, camera);
     requestAnimationFrame(loop);
   };
   loop();
-  return { dispose() { alive = false; ro.disconnect(); renderer.dispose(); el.innerHTML = ''; } };
+  return { dispose() { stop(); el.innerHTML = ''; } };
 }
