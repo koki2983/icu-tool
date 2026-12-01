@@ -59,21 +59,26 @@ export function mount(el, segText = {}) {
 
   const heart = new THREE.Group(); scene.add(heart);
   const segMesh = {}, mats = [];
-  let coded = false, picked = null;
+  let coded = false, picked = null, seeThru = false;
+  const cover = []; // 心房・大血管の材質（「根元を見る」で透かす）
   const paint = () => {
     Object.entries(segMesh).forEach(([id, m]) => {
       const sys = SYS[id];
       m.material.color.setHex(coded ? CODE[sys] : REAL.artery);
-      m.material.emissive.setHex(id === picked ? 0xFFC107 : 0x000000);
-      m.material.emissiveIntensity = id === picked ? 0.9 : 0;
+      const on = picked && (id === picked || (picked === '15' && id === '4PD'));
+      m.material.emissive.setHex(on ? 0xFFC107 : 0x000000);
+      m.material.emissiveIntensity = on ? 0.9 : 0;
     });
   };
+  const esc = t => (t || '').replace(/</g, '&lt;');
   const showInfo = id => {
     const t = segText[id] || '';
-    info.innerHTML = `<b style="color:${CSS[SYS[id]]}">#${id}</b> ${t ? t.replace(/</g, '&lt;') : ''}`;
+    info.innerHTML = id === '15'
+      ? `<b style="color:${CSS.lcx}">#15</b> ${esc(t)}<br>この模型は右優位の心臓なので #15 はない。右優位では、同じ場所（下壁の後室間溝）を右冠動脈の <b style="color:${CSS.rca}">#4PD</b> が走る（光っている血管）。`
+      : `<b style="color:${CSS[SYS[id]]}">#${id}</b> ${esc(t)}`;
     info.style.top = (bar.offsetHeight + 12) + 'px';
     info.style.display = '';
-    picked = id; paint();
+    picked = id; dirty = true; paint();
   };
 
   const labels = [];
@@ -95,13 +100,22 @@ export function mount(el, segText = {}) {
   Object.assign(bar.style, { position: 'absolute', top: '6px', left: '6px', right: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px', zIndex: '3' });
   const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'small';
     Object.assign(b.style, { fontSize: '11px', padding: '3px 8px' }); b.onclick = e => { e.stopPropagation(); f(b); }; bar.appendChild(b); return b; };
-  const view = (az, e2) => { const r = camera.position.distanceTo(controls.target);
+  const HOME = new THREE.Vector3(0, 0.15, 0);
+  const view = (az, e2, dist, tgt) => { if (tgt) controls.target.copy(tgt); const r = dist || camera.position.distanceTo(controls.target);
     const v = new THREE.Vector3(r * Math.sin(az * D) * Math.cos(e2 * D), r * Math.sin(e2 * D), r * Math.cos(az * D) * Math.cos(e2 * D));
     camera.position.copy(controls.target).add(v); controls.update(); };
-  btn('前', () => view(0, 0)); btn('左（側壁）', () => view(95, 5)); btn('下（下壁）', () => view(10, -80)); btn('後ろ', () => view(180, 0));
+  btn('前', () => view(0, 0, null, HOME)); btn('左（側壁）', () => view(95, 5, null, HOME)); btn('下（下壁）', () => view(10, -80, null, HOME)); btn('後ろ', () => view(180, 0, null, HOME));
   btn('色分け', b => { coded = !coded; b.textContent = coded ? '実物の色' : '色分け'; paint(); });
   let veinMesh = null;
   btn('静脈も見る', b => { if (!veinMesh) return; veinMesh.visible = !veinMesh.visible; b.textContent = veinMesh.visible ? '静脈を消す' : '静脈も見る'; });
+  /* 根元（LMT）を見る：LMT・#1・#6・#11 は心耳と肺動脈の陰にあるので、心房と大血管を透かし、上前方から寄って見る */
+  const setThru = on => { seeThru = on; dirty = true;
+    cover.forEach(m => { m.transparent = on; m.opacity = on ? 0.16 : 1; m.depthWrite = !on; m.needsUpdate = true; }); };
+  btn('根元（LMT）を見る', b => {
+    if (!seeThru) { setThru(true); b.textContent = '根元を元に戻す'; view(40, 28, 6.2, new THREE.Vector3(...LABELS['5'].p).add(new THREE.Vector3(0, 0.35, 0))); showInfo('5'); }
+    else { setThru(false); b.textContent = '根元（LMT）を見る'; view(0, 0, 11, HOME); info.style.display = 'none'; picked = null; paint(); }
+  });
+  btn('#15 はどこ？', () => { view(10, -80, null, HOME); showInfo('15'); });
   el.appendChild(bar);
 
   const mat = (hex, o = {}) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, roughness: 0.48, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffc8b8) }, o)); mats.push(m); return m; };
@@ -114,9 +128,9 @@ export function mount(el, segText = {}) {
     root.traverse(o => {
       if (!o.isMesh) return;
       const nm = (o.name || '').replace(/_\d+$/, '');
-      if (nm === 'x-proxy') { o.visible = false; o.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); proxy = o; return; }
+      if (nm === 'x-pv' || nm === 'x-pa') { o.visible = false; o.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); proxy[nm] = o; return; }
       o.geometry.computeVertexNormals();
-      if (BASE[nm] != null) { o.material = mat(BASE[nm], nm === 'b-aorta' || nm === 'b-pa' ? { roughness: 0.4, clearcoat: 0.7 } : {}); return; }
+      if (BASE[nm] != null) { o.material = mat(BASE[nm], nm === 'b-aorta' || nm === 'b-pa' ? { roughness: 0.4, clearcoat: 0.7 } : {}); if (nm !== 'b-ventricle') cover.push(o.material); return; }
       const id = nm.replace(/^s-/, '');
       if (id === 'vein') { o.material = mat(REAL.vein, { roughness: 0.4 }); o.visible = false; veinMesh = o; return; }
       o.material = mat(REAL.artery, { roughness: 0.38, clearcoat: 0.8 });
@@ -129,25 +143,27 @@ export function mount(el, segText = {}) {
       d.addEventListener('click', e => { e.stopPropagation(); showInfo(id); });
       d.addEventListener('pointerdown', e => e.stopPropagation());
       const o = new CSS2DObject(d); o.position.set(...L.p); heart.add(o);
-      labels.push({ o, d, n: new THREE.Vector3(...L.n) });
+      labels.push({ o, d, id });
     });
     paint();
   }, undefined, () => { msg.textContent = '模型を読み込めませんでした。電波のよいところで開き直してください。'; });
 
   /* 心臓の陰に隠れた札は薄くする（カメラから札まで光線を飛ばし、手前に心臓の面があるか見る。
      軽い代わりの形（x_proxy）で調べ、向きが変わったときだけ数える） */
-  let proxy = null;
+  const proxy = {};
   const ray = new THREE.Raycaster(), wp = new THREE.Vector3(), cd = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0);
-  let lastT = 0;
+  let lastT = 0, dirty = false;
   const fade = () => {
-    if (!proxy || !labels.length) return;
+    if (!proxy['x-pv'] || !labels.length) return;
     const now = performance.now();
-    if (camera.position.distanceToSquared(last) < 1e-5 || now - lastT < 120) return;
+    if ((camera.position.distanceToSquared(last) < 1e-5 && !dirty) || now - lastT < 120) return;
+    dirty = false;
+    const occ = seeThru ? [proxy['x-pv']] : [proxy['x-pv'], proxy['x-pa']].filter(Boolean);
     last.copy(camera.position); lastT = now;
     labels.forEach(l => { l.o.getWorldPosition(wp); cd.copy(wp).sub(camera.position); const dist = cd.length(); cd.normalize();
       ray.set(camera.position, cd); ray.far = dist;
-      const hit = ray.intersectObject(proxy, false)[0];
-      l.d.style.opacity = hit && hit.distance < dist - 0.14 ? '0.18' : '1'; });
+      const hit = ray.intersectObjects(occ, false)[0];
+      l.d.style.opacity = l.id !== picked && hit && hit.distance < dist - 0.14 ? '0.18' : '1'; });
   };
   const ro = new ResizeObserver(() => { camera.aspect = W() / H(); camera.updateProjectionMatrix(); renderer.setSize(W(), H()); lr.setSize(W(), H()); });
   ro.observe(el);

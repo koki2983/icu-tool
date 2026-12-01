@@ -85,9 +85,10 @@ out={}
 for k,p in lab.items():
     _,i=vt.query(p);n=vn[i];out[k]={'p':np.round(p+n*0.06,4).tolist(),'n':np.round(n,3).tolist()}
 json.dump(out,open('labels.json','w'))
-prox=simp(cat([B['ventricle'],B['ra'],B['la'],B['aorta'],B['pa']]),target=5000)
+# 札が隠れているかを調べる軽い形：心室（x-pv）と、心房・大血管（x-pa）を分ける（「根元を見る」で心房・大血管を透かすため）
 sc=trimesh.Scene()
-sc.add_geometry(prox,node_name='x-proxy',geom_name='x-proxy')
+sc.add_geometry(simp(B['ventricle'],target=3500),node_name='x-pv',geom_name='x-pv')
+sc.add_geometry(simp(cat([B['ra'],B['la'],B['aorta'],B['pa'],B['vc'],B['pv']]),target=2500),node_name='x-pa',geom_name='x-pa')
 for k,m in B.items(): sc.add_geometry(m,node_name='b-'+k,geom_name='b-'+k)
 for k,m in G.items(): sc.add_geometry(m,node_name='s-'+k,geom_name='s-'+k)
 sc.export('heart_raw.glb')
