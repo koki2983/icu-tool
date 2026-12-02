@@ -121,7 +121,7 @@
 
 1. 入り方：`#survey=pre`（運用前）／`#survey=post`（運用後）／`#survey=test`（動作確認。集計で外す）
 2. 設問：index.html の「アンケート（運用前・運用後）」の SV。文と選択肢は Project の資料「ICUアプリ_事前アンケート_設問」と同じ。選択肢の文字を変えるときは集計も直す
-3. 受け取り口：`SV_HOOK`（空のあいだは送らず、端末の 'svq' にためる）。指摘の受け取り口（RV_HOOK）とは別のワークフロー。Teams には投稿せず、Excel に 1 行足すだけ（届いた時刻から誰の回答か推測されないように）
+3. 受け取り口：`SV_HOOK`（2026-12-02 設定。ワークフロー「ICUツール アンケート受け取り」→ 小山田の OneDrive「ICUツールアンケート.xlsx」。空にすると送らず端末の 'svq' にためる）。指摘の受け取り口（RV_HOOK）とは別のワークフロー。Teams には投稿せず、Excel に 1 行足すだけ（届いた時刻から誰の回答か推測されないように）
 4. 送る内容：phase（pre／post／test）、id（端末の番号 8 文字）、at、b（版）、again（答え直し）、ans（回答の JSON 文字列）、use（利用の記録。運用後で本人がチェックしたときだけ）
 5. Excel の列（見出しは「列1〜列5」のまま書きかえない）：
    列1 受信日時：convertFromUtc(utcNow(),'Tokyo Standard Time','yyyy-MM-dd HH:mm')／列2 種類：triggerBody()?['phase']／列3 番号：triggerBody()?['id']／列4 回答：triggerBody()?['ans']／列5 全部：string(triggerBody())
