@@ -29,19 +29,27 @@ function noticeBody(){
     box('2','項目に関係ない意見・要望',[[T('知識タブのいちばん下の'),T('「意見・要望を送る」',{bold:true}),T('を押す')],'種類を選ぶ（追加してほしい／使いにくい／間違い／その他）',[T('内容を書いて'),T('「送る」',{bold:true})]])]})]});
   const body=[
     P(T('ICU の看護師の皆さんへ　ICU ツールのお知らせ',{bold:true,size:26,color:TEAL})),
-    P(T('気づいたことを、その場で送れるようになりました',{bold:true,size:36}),{spacing:{before:40,after:160,line:360,lineRule:'auto'}}),
-    P(T('ICU ツールに、使いながら気づいたことを送れるボタンを付けました。')),
-    P(T('「ここが違う」「こんな計算がほしい」など、気づいたときにその場で送ってください。'),{spacing:{before:0,after:120,line:300,lineRule:'auto'}}),
+    // 冒頭：コンセプトと目的（2026-12-02 小山田が決めた。目的 1 の「標準化」は小山田の言葉）
+    // 手順書との食い違いは是々非々（手順書の改訂が追いついていないこともあるため。「手順書が正しい」と書かない）
+    H('ICU ツールとは'),
+    P(T('ICU で必要な計算・スコア・知識・当院のやり方を、スマホ 1 つで、勤務中にすぐ確かめられるアプリです。')),
+    H('作った目的'),
+    P(T('1. 同じツールを ICU 全員で共有し、知識と当院のやり方の標準化を目指すため'),{indent:{left:320,hanging:320}}),
+    P(T('2. 勤務中の調べものの時間と、「あいまいなまま進める」ことを減らすため'),{indent:{left:320,hanging:320}}),
+    P(T('3. 1 年目・異動者の学びと、教える人の説明を助けるため'),{indent:{left:320,hanging:320}}),
+    H('使う目的（位置づけ）'),
+    P(T('看護師の観察と報告を助ける、教育・参照用の道具です。治療を決めるものではありません。')),
+    P(T('当院の基準と医師の指示が優先です。院内の手順書と食い違うときは、どちらが正しいかをその都度確かめ、アプリか手順書を直します（見つけたら「間違いを報告」へ）。'),{spacing:{before:0,after:120,line:300,lineRule:'auto'}}),
+    P(T('気づいたことを、その場で送れるようになりました',{bold:true,size:32}),{spacing:{before:120,after:120,line:360,lineRule:'auto'},border:{top:{style:BorderStyle.SINGLE,size:6,color:'BFD7DD',space:8}}}),
+    P(T('「ここが違う」「こんな計算がほしい」など、気づいたときにその場で送ってください。'),{spacing:{before:0,after:60,line:300,lineRule:'auto'}}),
     H('送り方'),how,
     H('知っておいてほしいこと'),
-    B('「送る」を押すだけで小山田に届きます。LINE などで送り直す必要はありません'),
+    B('「送る」を押すだけで小山田に届きます（電波がないときは、つながったら自動で送ります）'),
     B('名前は書かなくても送れます。返事がほしい人は名前を書いてください'),
-    B('電波がないときは端末にためて、つながったら自動で送ります'),
     P(T('・患者さんの氏名・ID・生年月日は書かないでください',{bold:true,color:RED}),{indent:{left:280,hanging:280}}),
     B('届いた内容は確かめてから直します。直した内容はアプリの「更新の履歴」で見られます'),
-    H('アプリをまだ入れていない人'),
-    P(T('「運用前アンケートのお願い」の QR から開いて、答え終わったら「ホーム画面に追加」してください。')),
-    P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:200,after:0}})];
+    B('アプリをまだ入れていない人は、「運用前アンケートのお願い」の QR から開いて「ホーム画面に追加」してください'),
+    P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:80,after:0}})];
   return body;}
 // 運用前アンケートの掲示とひとつの Word にまとめるときは survey_card.js がこれを読む
 module.exports={noticeBody,NOTICE_PAGE:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(16),left:mm(20),right:mm(20)}}};
