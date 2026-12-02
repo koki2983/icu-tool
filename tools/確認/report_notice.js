@@ -22,7 +22,7 @@ const box=(n,title,steps)=>new TableCell({width:{size:mm(83),type:WidthType.DXA}
   shading:{type:ShadingType.CLEAR,fill:'F2F8F9',color:'auto'},margins:{top:mm(3),bottom:mm(3),left:mm(3),right:mm(3)},verticalAlign:VerticalAlign.TOP,
   children:[P([T(n+'　',{bold:true,size:28,color:TEAL}),T(title,{bold:true,size:24})],{spacing:{before:0,after:100}}),
     ...steps.map((s,i)=>P([T(i?'→ ':'',{color:TEAL,bold:true}),...[].concat(s).map(x=>typeof x==='string'?T(x):x)],{spacing:{before:0,after:60,line:300,lineRule:'auto'}}))]});
-(async()=>{
+function noticeBody(){
   const how=new Table({width:{size:mm(170),type:WidthType.DXA},columnWidths:[mm(83),mm(4),mm(83)],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[new TableRow({cantSplit:true,children:[
     box('1','項目についての指摘',[[T('各項目の'),T('「間違いを報告」',{bold:true}),T('を押す')],'種類を選ぶ（間違い／古い情報／当院と違う／わかりにくい／追加してほしい）',[T('内容を書いて'),T('「送る」',{bold:true})]]),
     new TableCell({width:{size:mm(4),type:WidthType.DXA},borders:{top:NB,bottom:NB,left:NB,right:NB},children:[P(T(''))]}),
@@ -42,8 +42,12 @@ const box=(n,title,steps)=>new TableCell({width:{size:mm(83),type:WidthType.DXA}
     H('アプリをまだ入れていない人'),
     P(T('となりの「運用前アンケートのお願い」の QR から開いて、答え終わったら「ホーム画面に追加」してください。')),
     P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:200,after:0}})];
+  return body;}
+// 運用前アンケートの掲示とひとつの Word にまとめるときは survey_card.js がこれを読む
+module.exports={noticeBody,NOTICE_PAGE:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(16),left:mm(20),right:mm(20)}}};
+if(require.main===module)(async()=>{
   const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[
-    {properties:{page:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(16),left:mm(20),right:mm(20)}}},children:body}]});
+    {properties:{page:module.exports.NOTICE_PAGE},children:noticeBody()}]});
   const f=path.join(OUT,'ICUツール_意見・要望の送り方_周知.docx');
   fs.writeFileSync(f,await Packer.toBuffer(doc));console.log(f);
 })();
