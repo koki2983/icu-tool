@@ -27,7 +27,7 @@ const NB={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
     P(T('ICU ツール　正式運用前アンケートのお願い',{bold:true,size:40}),{spacing:{before:40,after:120,line:360,lineRule:'auto'}}),
     P([T('回答期間　',{bold:true,size:26}),T(PERIOD,{bold:true,size:30,color:RED})],{spacing:{before:0,after:160}}),
     P(new ImageRun({type:'png',data:png,transformation:{width:300,height:300}}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:40}}),
-    P(T('スマホのカメラで読み取ってください（約 3 分）',{size:22,color:GRAY}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:200}}),
+    P(T('スマホのカメラで読み取ってください（約 3 分）',{size:22,color:GRAY}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:120}}),
     new Table({width:{size:mm(170),type:WidthType.DXA},columnWidths:[mm(14),mm(156)],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[
       step(1,'QR を読み取ると、アンケートが開きます','無記名です。答えた内容は、評価や勤務に一切関係しません'),
       step(2,'答え終わったら、そのまま「ホーム画面に追加」',['iPhone：下の共有ボタン（□に↑）→「ホーム画面に追加」','Android：右上の︙ →「ホーム画面に追加」']),
@@ -35,9 +35,9 @@ const NB={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
     P(T('使うときのお願い',{bold:true,size:24,color:RED}),{spacing:{before:240,after:60}}),
     P(T('・患者さんの氏名・ID・生年月日は入力しないでください',{size:22})),
     P(T('・中身は一般的な目安です。当院の基準と医師の指示が優先です。迷ったら、これまでどおり先輩・医師・薬剤師に確認してください',{size:22})),
-    P(T('・アプリの下に出る帯を消してしまった人や、もう一度開きたい人は、Teams の ICU のチームに貼ったリンクから開いてください',{size:22})),
-    P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:240,after:0}}),
-    new Paragraph({children:[new PageBreak()]})];
+    P(T('・間違いや要望は、各項目の「間違いを報告」か、知識タブの下の「意見・要望を送る」から。押すだけで小山田に届きます',{size:22})),
+    P(T('・帯を消してしまった人や、もう一度開きたい人は、Teams の ICU のチームに貼ったリンクから開いてください',{size:22})),
+    P([T('ICU　小山田',{size:20,color:GRAY}),new PageBreak()],{alignment:AlignmentType.RIGHT,spacing:{before:80,after:0}})]; // 改ページは署名の段落の中に入れる（別の段落にすると、1 枚目がちょうど埋まったときに白紙が 1 枚できる）
   // ---- 2 枚目：配布カード（91×55 mm を 2 列 × 5 段。点線で切る）
   const DS={style:BorderStyle.DASHED,size:4,color:'AAAAAA'};
   const qrCell=()=>new TableCell({width:{size:mm(40),type:WidthType.DXA},borders:{top:DS,bottom:DS,left:DS,right:NB},verticalAlign:VerticalAlign.CENTER,margins:{left:mm(3),right:0,top:0,bottom:0},
