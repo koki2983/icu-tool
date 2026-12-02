@@ -4,7 +4,15 @@
 // 使い方：node tools/確認/report_notice.js 出力先フォルダ   （npm の docx と qrcode が要る）
 // 運用前アンケートの掲示とセットで貼る。QR が 2 つあると迷うので、この紙には QR を載せない（2026-12-02 小山田が決めた）。アンケートの掲示を外すときは「アプリをまだ入れていない人」の文を直す
 const fs=require('fs'),path=require('path'),QR=require('qrcode');
-const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ImageRun,VerticalAlign,ShadingType}=require('docx');
+const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ImageRun,VerticalAlign,ShadingType,HorizontalPositionRelativeFrom,VerticalPositionRelativeFrom,TextWrappingType}=require('docx');
+/* 飾りの絵（2026-12-02）：Canva の画像生成で描いた文字なしの水彩の絵（スマホと聴診器／クリップボードとメジャー）を、ページの上の左右の角に、文字の後ろに置く。
+   絵は AI、文字は Word（AI に文字を描かせると日本語が崩れ、元にない文言が入るため）。元の絵：Canva の media MAHcifKJIbM */
+const DECO_L=fs.readFileSync(path.join(__dirname,'img','deco_left.jpg')),DECO_R=fs.readFileSync(path.join(__dirname,'img','deco_right.jpg'));
+const EMU=x=>Math.round(x*36000);
+const deco=(h=34)=>{const fl=(x,y)=>({horizontalPosition:{relative:HorizontalPositionRelativeFrom.PAGE,offset:EMU(x)},verticalPosition:{relative:VerticalPositionRelativeFrom.PAGE,offset:EMU(y)},behindDocument:true,allowOverlap:true,wrap:{type:TextWrappingType.NONE}});
+  const wl=h*990/1000,wr=h*920/1000,px=v=>Math.round(v*3.7795);
+  return [new ImageRun({type:'jpg',data:DECO_L,transformation:{width:px(wl),height:px(h)},floating:fl(3,3)}),
+          new ImageRun({type:'jpg',data:DECO_R,transformation:{width:px(wr),height:px(h)},floating:fl(210-3-wr,3)})];};
 const URL='https://koki2983.github.io/icu-tool/#survey=pre';
 const PERIOD='12/3（木）〜12/11（金）';
 const OUT=process.argv[2]||'.';
@@ -28,7 +36,8 @@ function noticeBody(){
     new TableCell({width:{size:mm(4),type:WidthType.DXA},borders:{top:NB,bottom:NB,left:NB,right:NB},children:[P(T(''))]}),
     box('2','項目に関係ない意見・要望',[[T('知識タブのいちばん下の'),T('「意見・要望を送る」',{bold:true}),T('を押す')],'種類を選ぶ（追加してほしい／使いにくい／間違い／その他）',[T('内容を書いて'),T('「送る」',{bold:true})]])]})]});
   const body=[
-    P(T('ICU の看護師の皆さんへ　ICU ツールのお知らせ',{bold:true,size:26,color:TEAL})),
+    P([...deco(),T('ICU の看護師の皆さんへ',{bold:true,size:26,color:TEAL})],{alignment:AlignmentType.CENTER}),
+    P(T('ICU ツールのお知らせ',{bold:true,size:34}),{alignment:AlignmentType.CENTER,spacing:{before:40,after:80}}),
     // 冒頭：コンセプトと目的（2026-12-02 小山田が決めた。目的 1 の「標準化」は小山田の言葉）
     // 手順書との食い違いは是々非々（手順書の改訂が追いついていないこともあるため。「手順書が正しい」と書かない）
     H('ICU ツールとは'),
@@ -42,7 +51,6 @@ function noticeBody(){
     P(T('看護師の観察と報告を助ける、教育・参照用の道具です。治療を決めるものではありません。')),
     P(T('当院の基準と医師の指示が優先です。院内の手順書と食い違うときは、どちらが正しいかをその都度確かめ、アプリか手順書を直します（見つけたら「間違いを報告」へ）。'),{spacing:{before:0,after:120,line:300,lineRule:'auto'}}),
     P(T('気づいたことを、その場で送れるようになりました',{bold:true,size:32}),{spacing:{before:120,after:120,line:360,lineRule:'auto'},border:{top:{style:BorderStyle.SINGLE,size:6,color:'BFD7DD',space:8}}}),
-    P(T('「ここが違う」「こんな計算がほしい」など、気づいたときにその場で送ってください。'),{spacing:{before:0,after:60,line:300,lineRule:'auto'}}),
     H('送り方'),how,
     H('知っておいてほしいこと'),
     B('「送る」を押すだけで小山田に届きます（電波がないときは、つながったら自動で送ります）'),
@@ -53,7 +61,7 @@ function noticeBody(){
     P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:80,after:0}})];
   return body;}
 // 運用前アンケートの掲示とひとつの Word にまとめるときは survey_card.js がこれを読む
-module.exports={noticeBody,NOTICE_PAGE:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(16),left:mm(20),right:mm(20)}}};
+module.exports={deco,noticeBody,NOTICE_PAGE:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(16),left:mm(20),right:mm(20)}}};
 if(require.main===module)(async()=>{
   const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[
     {properties:{page:module.exports.NOTICE_PAGE},children:noticeBody()}]});

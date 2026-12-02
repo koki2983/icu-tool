@@ -8,7 +8,7 @@ const URL='https://koki2983.github.io/icu-tool/#survey=pre';
 const PERIOD='12 月 3 日（木）〜 12 月 11 日（金）';
 const PERIOD_S='12/3（木）〜12/11（金）'; // カード用の短い書き方
 const OUT=process.argv[2]||'.';
-const {noticeBody,NOTICE_PAGE}=require('./report_notice.js');
+const {deco,noticeBody,NOTICE_PAGE}=require('./report_notice.js');
 const F={ascii:'Arial',eastAsia:'游ゴシック',hAnsi:'Arial'};
 const TEAL='1F7A8C',INK='1F2A44',GRAY='555555',RED='B03A2E';
 const T=(t,o={})=>new TextRun(Object.assign({text:t,font:F,size:22,color:INK},o));
@@ -24,10 +24,12 @@ const NB={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
     new TableCell({width:{size:mm(156),type:WidthType.DXA},borders:{top:NB,bottom:NB,left:NB,right:NB},
       children:[P(T(t,{bold:true,size:28})),...[].concat(sub||[]).map((x,i,a)=>P(T(x,{size:21,color:GRAY}),{spacing:{before:0,after:i===a.length-1?120:0,line:280,lineRule:'auto'}}))]})]});
   const page1=[
-    P(T('ICU の看護師の皆さんへ',{bold:true,size:26,color:TEAL})),
-    P(T('ICU ツール　正式運用前アンケートのお願い',{bold:true,size:40}),{spacing:{before:40,after:120,line:360,lineRule:'auto'}}),
-    P([T('回答期間　',{bold:true,size:26}),T(PERIOD,{bold:true,size:30,color:RED})],{spacing:{before:0,after:160}}),
-    P(new ImageRun({type:'png',data:png,transformation:{width:300,height:300}}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:40}}),
+    // 上の左右の角に飾りの絵（文字なし。report_notice.js の deco）。見出しは絵の間に収まるよう中央にして 2 行に分ける
+    P([...deco(),T('ICU の看護師の皆さんへ',{bold:true,size:26,color:TEAL})],{alignment:AlignmentType.CENTER}),
+    P(T('ICU ツール',{bold:true,size:40}),{alignment:AlignmentType.CENTER,spacing:{before:40,after:0,line:340,lineRule:'auto'}}),
+    P(T('正式運用前アンケートのお願い',{bold:true,size:40}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:120,line:340,lineRule:'auto'}}),
+    P([T('回答期間　',{bold:true,size:26}),T(PERIOD,{bold:true,size:30,color:RED})],{alignment:AlignmentType.CENTER,spacing:{before:0,after:120}}),
+    P(new ImageRun({type:'png',data:png,transformation:{width:250,height:250}}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:40}}),
     P(T('スマホのカメラで読み取ってください（約 3 分）',{size:22,color:GRAY}),{alignment:AlignmentType.CENTER,spacing:{before:0,after:120}}),
     new Table({width:{size:mm(170),type:WidthType.DXA},columnWidths:[mm(14),mm(156)],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[
       step(1,'QR を読み取ると、アンケートが開きます','無記名です。答えた内容は、評価や勤務に一切関係しません'),
