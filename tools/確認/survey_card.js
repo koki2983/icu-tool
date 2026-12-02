@@ -1,4 +1,4 @@
-// 運用前アンケートの掲示（A4 1 枚）、意見・要望の送り方の周知（A4 1 枚）、配布カード（名刺サイズ 10 枚）をひとつの Word で作る
+// 運用前アンケートの掲示（A4 1 枚）、意見・要望の送り方の周知（A4 1 枚）、かんたん説明書（A4 1 枚）、配布カード（名刺サイズ 10 枚）をひとつの Word で作る
 // 目的：QR を読むと「アンケート（3 分）→ ホーム画面に追加 → アプリ」と進む紙を配る・貼る
 // 使い方：node tools/確認/survey_card.js 出力先フォルダ   （npm の docx と qrcode が要る）
 // 期間を変えたら PERIOD を直す。QR の行き先は #survey=pre（アプリの「アンケート（運用前・運用後）」）
@@ -9,6 +9,7 @@ const PERIOD='12 月 3 日（木）〜 12 月 11 日（金）';
 const PERIOD_S='12/3（木）〜12/11（金）'; // カード用の短い書き方
 const OUT=process.argv[2]||'.';
 const {deco,noticeBody,NOTICE_PAGE}=require('./report_notice.js');
+const {guideBody}=require('./guide_page.js');
 const F={ascii:'Arial',eastAsia:'游ゴシック',hAnsi:'Arial'};
 const TEAL='1F7A8C',INK='1F2A44',GRAY='555555',RED='B03A2E';
 const T=(t,o={})=>new TextRun(Object.assign({text:t,font:F,size:22,color:INK},o));
@@ -55,6 +56,7 @@ const NB={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
   const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[
     {properties:{page:{size:{width:11906,height:16838},margin:{top:mm(18),bottom:mm(14),left:mm(20),right:mm(20)}}},children:page1},
     {properties:{page:NOTICE_PAGE},children:noticeBody()}, // 2 枚目：意見・要望の送り方（アンケートの掲示とセットで貼る。2026-12-02）
+    {properties:{page:NOTICE_PAGE},children:guideBody()}, // 3 枚目：かんたん説明書（お気に入りなどの使い方。2026-12-02）
     {properties:{page:{size:{width:11906,height:16838},margin:{top:mm(10),bottom:mm(8),left:mm(14),right:mm(14)}}},children:[cards,P(T(''),{spacing:{before:0,after:0,line:20,lineRule:'exact'}})]}]});
   const f=path.join(OUT,'ICUツール_運用前アンケート_掲示・周知・配布カード.docx');
   fs.writeFileSync(f,await Packer.toBuffer(doc));console.log(f);

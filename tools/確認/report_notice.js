@@ -54,13 +54,15 @@ function noticeBody(){
     P(T('看護師の観察と報告を助ける、教育・参照用の道具です。治療を決めるものではありません。')),
     P(T('当院の基準と医師の指示が優先です。院内の手順書と食い違うときは、どちらが正しいかをその都度確かめ、アプリか手順書を直します（見つけたら「間違いを報告」へ）。'),{spacing:{before:0,after:120,line:300,lineRule:'auto'}}),
     P(T('気づいたことを、その場で送れるようになりました',{bold:true,size:32}),{spacing:{before:120,after:120,line:360,lineRule:'auto'},border:{top:{style:BorderStyle.SINGLE,size:6,color:'BFD7DD',space:8}}}),
+    // 「些細なことでも何でもよい」を目立たせる（2026-12-02 小山田の依頼。遠慮して送らない人が多いと、間違いが残るため）
+    P([T('どんな小さなことでも大歓迎です。',{bold:true,color:RED}),T('「誤字があった」「ボタンが押しにくい」「この言葉がわからない」「こんな機能がほしい」など、些細なことでも何でも送ってください。')],
+      {shading:{type:ShadingType.CLEAR,fill:'FFF4E5',color:'auto'},border:{left:{style:BorderStyle.SINGLE,size:18,color:'E8A23B',space:6}},indent:{left:120,right:60},spacing:{before:0,after:80,line:300,lineRule:'auto'}}),
     H('送り方'),how,
     H('知っておいてほしいこと'),
     B('「送る」を押すだけで小山田に届きます（電波がないときは、つながったら自動で送ります）'),
     B('名前は書かなくても送れます。返事がほしい人は名前を書いてください'),
     P(T('・患者さんの氏名・ID・生年月日は書かないでください',{bold:true,color:RED}),{indent:{left:280,hanging:280}}),
     B('届いた内容は確かめてから直します。直した内容はアプリの「更新の履歴」で見られます'),
-    B('アプリをまだ入れていない人は、「運用前アンケートのお願い」の QR から開いて「ホーム画面に追加」してください'),
     P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:80,after:0}})];
   return body;}
 // 運用前アンケートの掲示とひとつの Word にまとめるときは survey_card.js がこれを読む
