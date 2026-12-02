@@ -37,7 +37,7 @@ function noticeBody(){
   const how=new Table({width:{size:mm(170),type:WidthType.DXA},columnWidths:[mm(83),mm(4),mm(83)],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[new TableRow({cantSplit:true,children:[
     box('1','項目についての指摘',[[T('各項目の'),T('「間違いを報告」',{bold:true}),T('を押す')],'種類を選ぶ（間違い／古い情報／当院と違う／わかりにくい／追加してほしい）',[T('内容を書いて'),T('「送る」',{bold:true})]]),
     new TableCell({width:{size:mm(4),type:WidthType.DXA},borders:{top:NB,bottom:NB,left:NB,right:NB},children:[P(T(''))]}),
-    box('2','項目に関係ない意見・要望',[[T('知識タブのいちばん下の'),T('「意見・要望を送る」',{bold:true}),T('を押す')],'種類を選ぶ（追加してほしい／使いにくい／間違い／その他）',[T('内容を書いて'),T('「送る」',{bold:true})]])]})]});
+    box('2','項目に関係ない意見・要望',[[T('どのタブでも、いちばん下の'),T('「💬 意見・要望を送る」',{bold:true}),T('を押す')],'種類を選ぶ（追加してほしい／使いにくい／間違い／その他）',[T('内容を書いて'),T('「送る」',{bold:true})]])]})]});
   const body=[
     P([...deco(),T('ICU の看護師の皆さんへ',{bold:true,size:26,color:TEAL})],{alignment:AlignmentType.CENTER}),
     P(T('ICU ツールのお知らせ',{bold:true,size:34}),{alignment:AlignmentType.CENTER,spacing:{before:40,after:80}}),

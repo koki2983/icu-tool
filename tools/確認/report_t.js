@@ -15,7 +15,7 @@ await p.click('#repSend');await p.waitForTimeout(1200);
 const r0=got[0]&&got[0].rv;console.log('sent',got.length,JSON.stringify(r0));
 console.log('sheet closed',await p.evaluate(()=>getComputedStyle(document.getElementById('repSheet')).display));
 console.log('review sent not counted',await p.evaluate(()=>JSON.parse(localStorage.getItem('review')||'{}').sent||0),'who kept',await p.evaluate(()=>localStorage.getItem('repwho')));
-// 全体への意見（知識タブの下のボタン）
+// 全体への意見（どのタブでもいちばん下の大きなボタン）
 await p.evaluate(()=>document.querySelector('[data-rep=""]').click());await p.waitForTimeout(300);
 console.log('general head',await p.textContent('#repHd'),'who prefilled',await p.inputValue('#repWho'),'kinds',await p.evaluate(()=>[...document.querySelectorAll('#repKind button')].map(x=>x.textContent).join('/')));
 await p.screenshot({path:'/home/claude/work/rep2.png'});

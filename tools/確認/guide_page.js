@@ -51,6 +51,6 @@ function guideBody(){return [
   H('こんなときは'),
   B('新しい版が出ると、上に「新しい内容があります」→【更新する】。出ないときは、知識タブのいちばん下の【最新版を確認】'),
   B('スマホを替えるとき：右上の【★】→【書き出す（ファイルに保存）】→ 新しいスマホで【読みこむ】。お気に入りと自分のメモが移る'),
-  P([T('気づいたことは、どんな小さなことでも送ってください。',{bold:true,color:RED}),T('「間違いを報告」「意見・要望を送る」から（2 枚目）')],{spacing:{before:160,after:0}}),
+  P([T('気づいたことは、どんな小さなことでも送ってください。',{bold:true,color:RED}),T('各項目の「間違いを報告」と、どのタブでもいちばん下の「💬 意見・要望を送る」から')],{spacing:{before:160,after:0}}),
   P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:40,after:0}})];}
 module.exports={guideBody};
