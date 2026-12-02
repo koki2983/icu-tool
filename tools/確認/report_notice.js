@@ -35,7 +35,7 @@ const box=(n,title,steps)=>new TableCell({width:{size:mm(83),type:WidthType.DXA}
     ...steps.map((s,i)=>P([T(i?'→ ':'',{color:TEAL,bold:true}),...[].concat(s).map(x=>typeof x==='string'?T(x):x)],{spacing:{before:0,after:60,line:300,lineRule:'auto'}}))]});
 function noticeBody(){
   const how=new Table({width:{size:mm(170),type:WidthType.DXA},columnWidths:[mm(83),mm(4),mm(83)],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[new TableRow({cantSplit:true,children:[
-    box('1','項目についての指摘',[[T('各項目の'),T('「間違いを報告」',{bold:true}),T('を押す')],'種類を選ぶ（間違い／古い情報／当院と違う／わかりにくい／追加してほしい）',[T('内容を書いて'),T('「送る」',{bold:true})]]),
+    box('1','項目についての指摘',[[T('項目を開くと右上に出る'),T('「✎ 報告」',{bold:true}),T('を押す')],'直したい行を押す（その行が送る画面に入る）','種類を選ぶ（間違い／古い情報／当院と違う／わかりにくい／追加してほしい）',[T('内容を書いて'),T('「送る」',{bold:true})]]),
     new TableCell({width:{size:mm(4),type:WidthType.DXA},borders:{top:NB,bottom:NB,left:NB,right:NB},children:[P(T(''))]}),
     box('2','項目に関係ない意見・要望',[[T('どのタブでも、いちばん下の'),T('「💬 意見・要望を送る」',{bold:true}),T('を押す')],'種類を選ぶ（追加してほしい／使いにくい／間違い／その他）',[T('内容を書いて'),T('「送る」',{bold:true})]])]})]});
   const body=[
