@@ -40,7 +40,7 @@ function noticeBody(){
     P(T('・患者さんの氏名・ID・生年月日は書かないでください',{bold:true,color:RED}),{indent:{left:280,hanging:280}}),
     B('届いた内容は確かめてから直します。直した内容はアプリの「更新の履歴」で見られます'),
     H('アプリをまだ入れていない人'),
-    P(T('となりの「運用前アンケートのお願い」の QR から開いて、答え終わったら「ホーム画面に追加」してください。')),
+    P(T('「運用前アンケートのお願い」の QR から開いて、答え終わったら「ホーム画面に追加」してください。')),
     P(T('ICU　小山田',{size:20,color:GRAY}),{alignment:AlignmentType.RIGHT,spacing:{before:200,after:0}})];
   return body;}
 // 運用前アンケートの掲示とひとつの Word にまとめるときは survey_card.js がこれを読む
