@@ -9,10 +9,13 @@ const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,Alig
    絵は AI、文字は Word（AI に文字を描かせると日本語が崩れ、元にない文言が入るため）。元の絵：Canva の media MAHcifKJIbM */
 const DECO_L=fs.readFileSync(path.join(__dirname,'img','deco_left.jpg')),DECO_R=fs.readFileSync(path.join(__dirname,'img','deco_right.jpg'));
 const EMU=x=>Math.round(x*36000);
+/* 下の縁の飾り（2026-12-02 追加。Canva の media MAHciey8Oco）：葉・ハート・心電図の線の帯を、ページの下の余白（本文の外）に 2 枚並べて置く。本文に重ねない（読みにくくなるため） */
+const DECO_B=fs.readFileSync(path.join(__dirname,'img','deco_bottom.jpg'));
 const deco=(h=34)=>{const fl=(x,y)=>({horizontalPosition:{relative:HorizontalPositionRelativeFrom.PAGE,offset:EMU(x)},verticalPosition:{relative:VerticalPositionRelativeFrom.PAGE,offset:EMU(y)},behindDocument:true,allowOverlap:true,wrap:{type:TextWrappingType.NONE}});
   const wl=h*990/1000,wr=h*920/1000,px=v=>Math.round(v*3.7795);
   return [new ImageRun({type:'jpg',data:DECO_L,transformation:{width:px(wl),height:px(h)},floating:fl(3,3)}),
-          new ImageRun({type:'jpg',data:DECO_R,transformation:{width:px(wr),height:px(h)},floating:fl(210-3-wr,3)})];};
+          new ImageRun({type:'jpg',data:DECO_R,transformation:{width:px(wr),height:px(h)},floating:fl(210-3-wr,3)}),
+          ...[0,105].map(x=>new ImageRun({type:'jpg',data:DECO_B,transformation:{width:px(105),height:px(105*196/1600)},floating:fl(x,297-105*196/1600-0.5)}))];};
 const URL='https://koki2983.github.io/icu-tool/#survey=pre';
 const PERIOD='12/3（木）〜12/11（金）';
 const OUT=process.argv[2]||'.';
