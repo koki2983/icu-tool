@@ -5,8 +5,8 @@
 const fs=require('fs'),path=require('path'),QR=require('qrcode');
 const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ImageRun,VerticalAlign,PageBreak,HeightRule}=require('docx');
 const URL='https://koki2983.github.io/icu-tool/#survey=pre';
-const PERIOD='12 月 3 日（木）〜 12 月 9 日（水）';
-const PERIOD_S='12/3（木）〜12/9（水）'; // カード用の短い書き方
+const PERIOD='12 月 3 日（木）〜 12 月 11 日（金）';
+const PERIOD_S='12/3（木）〜12/11（金）'; // カード用の短い書き方
 const OUT=process.argv[2]||'.';
 const F={ascii:'Arial',eastAsia:'游ゴシック',hAnsi:'Arial'};
 const TEAL='1F7A8C',INK='1F2A44',GRAY='555555',RED='B03A2E';
