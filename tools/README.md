@@ -129,3 +129,5 @@
 7. 集計のとき：phase が test の行、again のある番号の古い行を外す。運用前と運用後は id で結ぶ
 8. テスト：`node tools/確認/survey_t.js <アプリのURL>`（受け取り口は横取りして、実際には送らない）
 9. 画面に「番号を付けて送る」「Excel にだけ届く」と書いてある。黙って結ぶ作りにしない
+10. 期間（2026-12-02 に決定）：運用前 2026-12-03〜12-09（`SV_WIN.pre`）。運用後は未定
+11. 掲示と配布カード（Word）：`node tools/確認/survey_card.js 出力先`（npm の docx と qrcode が要る）。A4 の掲示 1 枚＋名刺サイズのカード 10 枚。QR は #survey=pre。期間を変えたら `PERIOD` と `PERIOD_S` を直す
