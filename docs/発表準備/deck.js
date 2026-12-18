@@ -38,11 +38,11 @@ const rows=[['📚','根拠が散らばり、答えが人で違う','書籍・�
 rows.forEach((r,i)=>{const y=1.3+i*1.2;s.addShape(pres.ShapeType.ellipse,{x:0.6,y:y+0.1,w:0.7,h:0.7,fill:{color:C.accent1},line:{color:C.accent1}});tx(s,r[0],{x:0.6,y:y+0.1,w:0.7,h:0.7,fontSize:20,align:'center',valign:'middle'});
   tx(s,r[1],{x:1.5,y:y,w:4.5,h:0.4,fontSize:15,bold:true,color:C.text2});tx(s,r[2],{x:1.5,y:y+0.42,w:4.5,h:0.65,fontSize:11.5,color:C.text1,valign:'top'});});
 s.addShape(pres.ShapeType.roundRect,{x:6.3,y:1.3,w:3.2,h:3.5,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});
-tx(s,'運用前アンケートより（仮）',{x:6.5,y:1.45,w:2.9,h:0.35,fontSize:12,bold:true,color:C.accent1});
-stat(s,6.5,1.9,2.9,'○ 回','1 勤務あたり調べる回数');
-stat(s,6.5,3.1,2.9,'○ 分','1 回にかかる時間');
-tx(s,'【仮置き：集計後に差し替え】',{x:6.5,y:4.35,w:2.9,h:0.3,fontSize:9,color:C.accent3,align:'center'});
-s.addNotes('背景。右の数字は運用前アンケート（12/3〜12/11）の集計で差し替える。');
+tx(s,'運用前アンケートより（n＝24）',{x:6.5,y:1.45,w:2.9,h:0.35,fontSize:12,bold:true,color:C.accent1});
+stat(s,6.5,1.9,2.9,'12 人','調べきれず、あいまいなまま進めた');
+stat(s,6.5,3.1,2.9,'12 人','1 回の調べものに 3 分以上');
+tx(s,'24 人中（この 1 か月・1 回あたり）',{x:6.5,y:4.35,w:2.9,h:0.3,fontSize:9,color:C.accent5,align:'center'});
+s.addNotes('背景。右の数字は運用前アンケート（24 人。2026-12-18 までの回答）。あいまいなまま進めた 12 人＝1〜2 回 11、3 回以上 1。3 分以上 12 人＝3〜5 分 10、5〜10 分 2。');
 // 3 purpose
 s=pres.addSlide({masterName:'LIGHT',sectionTitle:'導入'});s.addText('目的',{placeholder:'title'});
 s.addShape(pres.ShapeType.roundRect,{x:0.6,y:1.25,w:8.8,h:1.65,fill:{color:C.accent1},line:{color:C.accent1},rectRadius:0.1});
@@ -94,7 +94,7 @@ tx(s,'当院の手順書と食い違うときは、どちらが正しいかを�
 s.addNotes('内容の担保。確認の依頼と反映、印の 3 段階。運用中の報告の流れ。手順書は改訂が追いついていないこともあるので、是々非々で直す。役割分担（看護副部長＝承認、作成者＝修正、師長補佐＝現場の判断）は案なので、口頭で触れる程度に。');
 // 7 method: evaluation
 s=pres.addSlide({masterName:'LIGHT',sectionTitle:'方法'});s.addText('方法④　評価の方法',{placeholder:'title'});
-card(s,0.5,1.25,4.4,1.6,'対象と期間','当院 ICU の看護師 26 名（1 年目〜）。12 月から正式運用。運用前アンケート 12/3〜12/11、運用後アンケート ○月（運用 1〜2 か月後）');
+card(s,0.5,1.25,4.4,1.6,'対象と期間','当院 ICU の看護師 26 名（1 年目〜）。12 月から正式運用。運用前アンケート 12/3〜12/18（24 名が回答、92%）、運用後アンケート ○月（運用 1〜2 か月後）');
 card(s,5.1,1.25,4.4,1.6,'倫理的配慮','無記名（経験年数のみ）。回答は任意で、評価・勤務に影響しないと明記。師長・看護副部長の了承を得て実施。患者さんの情報は扱わない');
 s.addShape(pres.ShapeType.roundRect,{x:0.5,y:3.05,w:9,h:2.0,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});
 tx(s,'前後比較（アプリの中で回答。運用前と運用後は端末ごとの番号で結ぶ）',{x:0.7,y:3.15,w:8.6,h:0.35,fontSize:13,bold:true,color:C.accent1});
@@ -104,20 +104,35 @@ s.addNotes('評価方法。運用後の期間は決まり次第入れる。利�
 // 8 results usage
 sec('結果');
 const AX={catAxisLabelColor:THEME.colors.dk1,valAxisLabelColor:THEME.colors.accent5,catAxisLabelFontFace:'+mn-lt',valAxisLabelFontFace:'+mn-lt',dataLabelFontFace:'+mn-lt',valGridLine:{color:THEME.colors.lt2,size:0.5},catGridLine:{style:'none'},dataLabelFontSize:10,dataLabelColor:THEME.colors.dk1};
-s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果①　利用状況',{placeholder:'title'});tag(s,'【仮置き：集計後に差し替え】');
+const HB=(s,title,labels,values,o)=>s.addChart(pres.ChartType.bar,[{name:'人数',labels,values}],Object.assign({barDir:'bar',catAxisOrientation:'maxMin',showTitle:true,title,titleFontSize:12,titleColor:THEME.colors.dk2,titleFontFace:'+mn-lt',chartColors:[THEME.colors.accent1],showValue:true,dataLabelPosition:'outEnd',showLegend:false,catAxisLabelFontSize:9.5,valAxisLabelFontSize:9,valAxisMinVal:0},AX,o));
+// 運用前①（2026-12-18：24 人の集計。出し直しは最新の 1 件だけ）
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果①　運用前：調べものの今（n＝24）',{placeholder:'title'});
+HB(s,'調べるときによく使うもの（複数回答・人）',['書籍・参考書','インターネット検索','先輩・同僚に聞く','院内のマニュアル・手順書','ナーシング・スキル','薬剤師・臨床工学技士に聞く','自分のメモ','医師に聞く','このアプリ（ICU ツール）','ほかのアプリ'],[19,18,13,10,10,9,8,4,3,2],{x:0.5,y:1.2,w:5.0,h:3.95,valAxisMaxVal:24});
+HB(s,'1 回の調べものにかかる時間（人）',['1 分未満','1〜3 分','3〜5 分','5〜10 分','10 分以上'],[2,10,10,2,0],{x:5.7,y:1.2,w:3.8,h:2.15,valAxisMaxVal:24});
+s.addShape(pres.ShapeType.roundRect,{x:5.7,y:3.5,w:3.8,h:1.6,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});
+stat(s,5.75,3.6,1.85,'12 人','あいまいなまま進めた');stat(s,7.6,3.6,1.85,'12 人','ケアや処置が遅れた');
+tx(s,'この 1 か月で「あった」と答えた人（24 人中）',{x:5.8,y:4.75,w:3.6,h:0.28,fontSize:9,color:C.accent5,align:'center'});
+s.addNotes('運用前アンケート（24 人、回答率 92%）。調べる回数は 1 勤務あたり 1〜2 回が 17 人、3〜5 回が 6 人、ほぼない 1 人。時間は 3 分以上が 12 人。あいまいなまま進めた：1〜2 回 11・3 回以上 1（なかった 9、覚えていない 3）。ケアが遅れた：1〜2 回 10・3 回以上 2（なかった 9、覚えていない 3）。');
+// 運用前②
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果②　運用前：自信とスマホ（n＝24）',{placeholder:'title'});
+HB(s,'今の自信（1〜5 の平均、低い順）',['γ 計算・流量の換算','薬剤の配合変化','補助循環・血液浄化','新人・異動者への説明','血液ガスの読み方','すぐ報告するかの判断','病態から観察の要点','人工呼吸器','スコアの判定','酸素化の評価'],[2.21,2.33,2.42,2.5,2.75,3.04,3.04,3.25,3.5,3.54],{x:0.5,y:1.2,w:5.4,h:3.95,valAxisMaxVal:5,dataLabelFormatCode:'0.0',chartColors:[THEME.colors.accent1]});
+HB(s,'勤務中にスマホで調べること（人）',['抵抗なくできる','周りの目が気になる','使ってよいか分からない','持ち歩いていない'],[8,11,2,3],{x:6.1,y:1.2,w:3.4,h:2.3,valAxisMaxVal:24,chartColors:[THEME.colors.accent2],catAxisLabelFontSize:9});
+card(s,6.1,3.65,3.4,1.45,'自信が低い 3 つ','γ 計算に 1〜2 を付けた人は 15 人、配合変化は 13 人、補助循環は 10 人（24 人中）',C.accent3,10.5);
+s.addNotes('自信の 10 項目。低いのは γ 計算 2.2、配合変化 2.3、補助循環・血液浄化 2.4、新人への説明 2.5。高いのは酸素化 3.5、スコア 3.5。全部同じ数字で答えた 4 人を除いても順番は同じ（γ 2.25、配合変化 2.40、補助循環 2.50）。スマホ：抵抗なくできるは 8 人で、16 人は何かの理由で使いにくい。経験年数ごとの結果は、人数が少ないので出さない（アンケートの説明文での約束）。');
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果③　利用状況',{placeholder:'title'});tag(s,'【仮置き：集計後に差し替え】');
 s.addChart(pres.ChartType.bar,[{name:'人数',labels:['ほぼ毎勤務','週 2〜3 回','週 1 回くらい','数回だけ','使わなかった'],values:[8,9,4,3,2]}],Object.assign({x:0.5,y:1.2,w:4.4,h:3.9,barDir:'bar',catAxisOrientation:'maxMin',showTitle:true,title:'使った頻度（n＝26・仮）',titleFontSize:12,titleColor:THEME.colors.dk2,titleFontFace:'+mn-lt',chartColors:[THEME.colors.accent1],showValue:true,dataLabelPosition:'outEnd',showLegend:false,catAxisLabelFontSize:10,valAxisLabelFontSize:9},AX));
 s.addChart(pres.ChartType.bar,[{name:'人数',labels:['計算','知識の項目','スコア','薬剤・薬剤各論','検索','「当院：」の項目','輸液シート','by system','図・3D 模型','用語集'],values:[20,15,14,12,9,8,6,5,5,4]}],Object.assign({x:5.1,y:1.2,w:4.4,h:3.9,barDir:'bar',catAxisOrientation:'maxMin',showTitle:true,title:'よく使ったもの（複数回答・仮）',titleFontSize:12,titleColor:THEME.colors.dk2,titleFontFace:'+mn-lt',chartColors:[THEME.colors.accent2],showValue:true,dataLabelPosition:'outEnd',showLegend:false,catAxisLabelFontSize:9,valAxisLabelFontSize:9},AX));
 s.addNotes('運用後アンケート A1（使った頻度）・A3（よく使ったもの）と、利用の記録（送った人のみ）を集計して差し替える。');
 // 9 results before/after
 const Q7=['γ 計算・流量','配合変化','血液ガス','酸素化の評価','スコアの判定','人工呼吸器','補助循環・血液浄化','すぐ報告の判断','病態から観察','新人への説明'];
-s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果②　運用の前後で変わったこと',{placeholder:'title'});tag(s,'【仮置き：集計後に差し替え】');
-s.addChart(pres.ChartType.bar,[{name:'運用前',labels:Q7,values:[3.1,2.4,2.8,3.0,3.4,2.6,2.2,3.0,2.7,2.5]},{name:'運用後',labels:Q7,values:[3.8,3.3,3.1,3.5,3.9,3.0,2.6,3.4,3.1,3.0]}],Object.assign({x:0.5,y:1.2,w:6.0,h:3.95,barDir:'bar',catAxisOrientation:'maxMin',showTitle:true,title:'自信の平均（1〜5・仮）',titleFontSize:12,titleColor:THEME.colors.dk2,titleFontFace:'+mn-lt',chartColors:[THEME.colors.accent5,THEME.colors.accent1],showValue:false,showLegend:true,legendPos:'b',legendFontSize:9,legendFontFace:'+mn-lt',valAxisMaxVal:5,valAxisMinVal:0,catAxisLabelFontSize:8,valAxisLabelFontSize:9},AX));
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果④　運用の前後で変わったこと',{placeholder:'title'});tag(s,'【仮置き：集計後に差し替え】');
+s.addChart(pres.ChartType.bar,[{name:'運用前（n＝24）',labels:Q7,values:[2.21,2.33,2.75,3.54,3.5,3.25,2.42,3.04,3.04,2.5]},{name:'運用後',labels:Q7,values:[3.8,3.3,3.1,3.5,3.9,3.0,2.6,3.4,3.1,3.0]}],Object.assign({x:0.5,y:1.2,w:6.0,h:3.95,barDir:'bar',catAxisOrientation:'maxMin',showTitle:true,title:'自信の平均（1〜5。運用前は実数、運用後は仮）',titleFontSize:12,titleColor:THEME.colors.dk2,titleFontFace:'+mn-lt',chartColors:[THEME.colors.accent5,THEME.colors.accent1],showValue:false,showLegend:true,legendPos:'b',legendFontSize:9,legendFontFace:'+mn-lt',valAxisMaxVal:5,valAxisMinVal:0,catAxisLabelFontSize:8,valAxisLabelFontSize:9},AX));
 card(s,6.7,1.2,2.8,1.2,'調べる回数','○ 回 → ○ 回／勤務');
 card(s,6.7,2.55,2.8,1.2,'1 回の時間','○ 分 → ○ 分');
 card(s,6.7,3.9,2.8,1.2,'先輩に聞く','○ 人 → ○ 人（手段として選択）');
 s.addNotes('運用前・運用後の★設問（Q4〜Q9）を比べる。端末の番号で結べた人は一人ずつの変化、結べない人は全体の平均で。経験年数別は補足か口頭で。');
 // 10 results voices
-s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果③　役に立った場面・課題（自由記述）',{placeholder:'title'});tag(s,'【仮置き：引用可の回答から選ぶ】');
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'結果'});s.addText('結果⑤　役に立った場面・課題（自由記述）',{placeholder:'title'});tag(s,'【仮置き：引用可の回答から選ぶ】');
 const q=[['「ノルアドの流量変更のとき、γ をその場で確認できて、桁の間違いに気づけた」','（3 年目・仮）'],['「配合変化表を見て、薬剤部に電話せずに側管の可否を判断できた」','（7 年目以上・仮）'],['「人工呼吸器の図を 1 年目に見せながら説明した。自分の説明が整理された」','（4〜6 年目・仮）'],['「夜勤で“すぐ報告”の目安を見て、早めに報告できた」','（1 年目・仮）'],['「人によって言うことが違う、が減った」','（2〜3 年目・仮）']];
 q.forEach((e,i)=>{const y=1.25+i*0.76;s.addShape(pres.ShapeType.roundRect,{x:0.5,y,w:5.9,h:0.68,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.06});tx(s,e[0],{x:0.7,y:y+0.06,w:5.5,h:0.4,fontSize:11.5,color:C.text1,valign:'middle'});tx(s,e[1],{x:0.7,y:y+0.42,w:5.5,h:0.22,fontSize:9,color:C.accent5,align:'right'});});
 card(s,6.6,1.25,2.9,1.75,'使いにくかった点（仮）','・開くまでの手順が分かりにくい\n・知識が多くて目当てに届きにくい',C.accent3);
@@ -125,7 +140,12 @@ card(s,6.6,3.15,2.9,1.9,'運用中に届いた報告（仮）','○ 件（間違
 s.addNotes('自由記述は運用後アンケート A5〜A7。引用は A8 で「よい」と答えた人のものだけ。運用中の報告の件数は指摘の Excel（記号 S）から数える。');
 // 11 discussion
 sec('考察');
-s=pres.addSlide({masterName:'LIGHT',sectionTitle:'考察'});s.addText('考察',{placeholder:'title'});
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'考察'});s.addText('考察①　運用前アンケートから見えたこと',{placeholder:'title'});
+const dp=[['自信が低いのは「計算・照合」の場面','γ 計算 2.2、配合変化 2.3、補助循環 2.4。覚える知識より、その場で計算する・表と照らす作業で低い。道具で補える所で、アプリの計算と配合変化表が直接当たる'],['回数より、1 回の「速さと確かさ」','調べるのは 1 勤務 1〜2 回が 17 人と多くない。一方で半数が 1 回に 3 分以上かかり、半数があいまいなまま進めた・ケアが遅れたと答えた'],['調べる先が人によって違う','書籍 19、ネット 18、先輩 13、院内マニュアル 10。同じ疑問でも行き着く答えが変わりうる。調べる先を 1 つにそろえることが標準化の入口になる'],['道具より先に「使ってよい空気」','スマホを抵抗なく使えるのは 8 人。16 人は周りの目・使ってよいか分からない・持ち歩かない。内容の出来とは別に、職場としての周知が要る']];
+dp.forEach((d,i)=>{const x=0.5+(i%2)*4.6,y=1.25+Math.floor(i/2)*1.95;s.addShape(pres.ShapeType.roundRect,{x,y,w:4.4,h:1.8,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});s.addShape(pres.ShapeType.ellipse,{x:x+0.2,y:y+0.2,w:0.5,h:0.5,fill:{color:C.accent1},line:{color:C.accent1}});tx(s,String(i+1),{x:x+0.2,y:y+0.2,w:0.5,h:0.5,fontSize:14,bold:true,color:C.background1,align:'center',valign:'middle'});
+  tx(s,d[0],{x:x+0.85,y:y+0.2,w:3.4,h:0.5,fontSize:13,bold:true,color:C.text2,valign:'middle'});tx(s,d[1],{x:x+0.3,y:y+0.8,w:3.85,h:0.95,fontSize:10.5,color:C.text1,valign:'top'});});
+s.addNotes('運用前アンケート（24 人）の考察。読むときの注意：①自己申告で、実際の間違いや遅れを測ったものではない。②24 人中 17 人はすでにアプリを開いた・使ったことがあり、まっさらな「使う前」ではない。③3 人は正式運用が始まったあと（12/17・12/18）の回答。④全部同じ数字で答えた人が 4 人いる（除いても順番は同じ）。⑤「調べる回数が少ない」は、調べる必要が少ないのか、調べずに済ませているのかは、この設問からは分からない。');
+s=pres.addSlide({masterName:'LIGHT',sectionTitle:'考察'});s.addText('考察②　運用後に確かめること（仮）',{placeholder:'title'});
 const dc=[['同じものを見ることで標準化が進んだ','調べる先が 1 つになり、「人によって答えが違う」が減った（仮）。聞かれる側の負担も減る'],['経験の浅い看護師に効いた','自信の上がり幅は経験年数が浅いほど大きい（仮）。「調べ方の型」を持てることが大きい'],['当院のやり方を同じ画面で見られた','ガイドラインと当院の決まりを並べて示せた。手順書との食い違いに気づくきっかけにもなった'],['内容の責任は人が持つ','生成 AI は下書きの道具。専門家の確認、確認の印、運用中の報告で直し続けることで担保した']];
 dc.forEach((d,i)=>{const x=0.5+(i%2)*4.6,y=1.25+Math.floor(i/2)*1.95;s.addShape(pres.ShapeType.roundRect,{x,y,w:4.4,h:1.8,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});s.addShape(pres.ShapeType.ellipse,{x:x+0.2,y:y+0.2,w:0.5,h:0.5,fill:{color:C.accent1},line:{color:C.accent1}});tx(s,String(i+1),{x:x+0.2,y:y+0.2,w:0.5,h:0.5,fontSize:14,bold:true,color:C.background1,align:'center',valign:'middle'});
   tx(s,d[0],{x:x+0.85,y:y+0.2,w:3.4,h:0.5,fontSize:13.5,bold:true,color:C.text2,valign:'middle'});tx(s,d[1],{x:x+0.3,y:y+0.85,w:3.85,h:0.85,fontSize:11,color:C.text1,valign:'top'});});
