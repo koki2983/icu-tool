@@ -17,6 +17,7 @@ const tag=(s,t)=>tx(s,t,{x:6.3,y:0.08,w:3.4,h:0.28,fontSize:9,color:C.accent3,al
 /* 2026-12-03 作り直し（小山田の依頼）：結果（7〜9 枚目の数字）以外を、今の内容に合わせた。
    変えたこと：目的を「知識の標準化」中心に／先生方の確認（確認モード）と、使いながら直す仕組みの 1 枚を追加／評価をアプリ内のアンケート（運用前 12/3〜12/11、運用後は未定）に／
    設問・選択肢を今の文に／アプリの数を今の数に／手順書との食い違いは是々非々。結果の数字は「仮」のまま（運用後の集計で差し替える）
+   2026-12-23：4 枚目の数を数え直した（計算 22＝お気に入りに入れられる単位、スコア 8、知識・薬剤各論 165、用語 734）。5・6 枚目に、12 月の指摘と全項目の見直しを入れた（指摘 125 件・問題なし 33 項目）
    使い方：node docs/発表準備/deck.js（画面の写しと QR は docs/発表準備/kit/） */
 const path=require('path');
 const KIT=n=>path.join(__dirname,'kit',n);
@@ -59,15 +60,15 @@ s=pres.addSlide({masterName:'LIGHT',sectionTitle:'方法'});s.addText('方法①
 tx(s,'計算（γ・配合変化・P/F ほか）',{x:0.5,y:4.93,w:1.8,h:0.25,fontSize:8,color:C.accent5,align:'center'});
 tx(s,'知識（要点・すぐ報告・確認の印）',{x:2.45,y:4.93,w:1.8,h:0.25,fontSize:8,color:C.accent5,align:'center'});
 tx(s,'スコア（基準を選ぶだけ）',{x:4.4,y:4.93,w:1.8,h:0.25,fontSize:8,color:C.accent5,align:'center'});
-stat(s,6.4,1.25,1.6,'23','計算');stat(s,8.0,1.25,1.6,'8','スコア');
-stat(s,6.4,2.5,1.6,'160','知識・薬剤各論');stat(s,8.0,2.5,1.6,'717','用語');
+stat(s,6.4,1.25,1.6,'22','計算');stat(s,8.0,1.25,1.6,'8','スコア');
+stat(s,6.4,2.5,1.6,'165','知識・薬剤各論');stat(s,8.0,2.5,1.6,'734','用語');
 tx(s,'当院のやり方：心外帰室の流れ、配合変化表、抗菌薬 × 輸液、各科ドレーン、嚥下スクリーニング、デバイス管理台帳 など',{x:6.4,y:3.75,w:3.2,h:0.7,fontSize:9.5,color:C.text1,valign:'top'});
 tx(s,'ほかに：NEWS2、冠動脈の 3D 模型、解剖の図、輸液シート、by system 申し送り、全文検索、お気に入り、電波がなくても動作',{x:6.4,y:4.45,w:3.2,h:0.7,fontSize:9.5,color:C.accent5,valign:'top'});
-s.addNotes('アプリの中身。数は 2026-12-03 時点（発表前にもう一度数える）。');
+s.addNotes('アプリの中身。数は 2026-12-23 時点（発表前にもう一度数える）。計算は、お気に入りに入れられる単位で数えた（早見表・酸素流量の表は P/F や γ 計算の中に含む）。スコアは GCS・JCS・RASS・CPOT・Child-Pugh・NIHSS・OHAT・NEWS2。');
 // 5 method: how built
 s=pres.addSlide({masterName:'LIGHT',sectionTitle:'方法'});s.addText('方法②　作り方と、安全への配慮',{placeholder:'title'});
 card(s,0.5,1.25,2.9,1.85,'仕組み','1 枚の HTML ファイル。GitHub Pages で公開（無料）。iPhone・Android のブラウザで動き、ホーム画面に追加するとアプリのように使える');
-card(s,3.55,1.25,2.9,1.85,'内容の根拠','ガイドライン（JSICM・JCS・JRC ほか）と公開文献。当院の基準は薬剤部の表・院内の手順を反映。改訂は月 1 回見直す');
+card(s,3.55,1.25,2.9,1.85,'内容の根拠','ガイドライン（JSICM・JCS・JRC ほか）・添付文書・公開文献。当院の基準は薬剤部の表・院内の手順を反映。12 月に全項目を最新版と照らして見直し、以後は月 1 回');
 card(s,6.6,1.25,2.9,1.85,'生成 AI の使い方','コードと文章の下書きに生成 AI（Claude）を使用。内容は作成者と専門家が確認。各項目に確認の段階を表示');
 card(s,0.5,3.3,2.9,1.75,'安全への配慮','患者さんを特定できる情報は入れない。数値は目安で、当院の基準と医師の指示が優先と各項目に明記',C.accent3);
 s.addShape(pres.ShapeType.roundRect,{x:3.55,y:3.3,w:5.95,h:1.75,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});
@@ -79,10 +80,10 @@ s.addNotes('作り方。生成 AI を使ったことは隠さず、内容の担�
 // 6 method: review & update cycle（新）
 s=pres.addSlide({masterName:'LIGHT',sectionTitle:'方法'});s.addText('方法③　内容の確認と、使いながら直す仕組み',{placeholder:'title'});
 s.addShape(pres.ShapeType.roundRect,{x:0.5,y:1.25,w:3.4,h:3.8,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.08});
-tx(s,'正式運用前の確認（11 月）',{x:0.7,y:1.37,w:3.0,h:0.35,fontSize:12.5,bold:true,color:C.accent1});
+tx(s,'専門家の確認と、全項目の見直し',{x:0.7,y:1.37,w:3.0,h:0.35,fontSize:12.5,bold:true,color:C.accent1});
 tx(s,'医師・薬剤師・臨床工学技士・看護師に、項目ごとの確認を依頼',{x:0.7,y:1.75,w:3.0,h:0.5,fontSize:10.5,color:C.text1,valign:'top'});
-stat(s,0.7,2.3,1.45,'70','指摘（件）');stat(s,2.25,2.3,1.45,'14','問題なし（項目）');
-tx(s,'指摘はすべて仕分けて反映。問題なしの項目には「専門家が確認（職種・日付）」の印',{x:0.7,y:3.55,w:3.0,h:0.6,fontSize:10,color:C.text1,valign:'top'});
+stat(s,0.7,2.3,1.45,'125','指摘（件）');stat(s,2.25,2.3,1.45,'33','問題なし（項目）');
+tx(s,'指摘は仕分けて反映（1 件は資料待ち）。12 月に全 165 項目を最新のガイドライン・添付文書と照らして見直した',{x:0.7,y:3.55,w:3.0,h:0.6,fontSize:10,color:C.text1,valign:'top'});
 const mk=[['原本と未照合','6B7A80'],['AI が原本と照合','E0A030'],['専門家が確認','2E7D32']];
 mk.forEach((m,i)=>{const y=4.22+i*0.27;s.addShape(pres.ShapeType.ellipse,{x:0.75,y:y+0.05,w:0.15,h:0.15,fill:{color:m[1]},line:{color:m[1]}});tx(s,m[0],{x:1.0,y,w:2.5,h:0.25,fontSize:9.5,color:C.text1});});
 tx(s,'運用中：気づいたら、その場で報告',{x:4.15,y:1.3,w:5.3,h:0.35,fontSize:12.5,bold:true,color:C.accent1});
@@ -91,7 +92,7 @@ fl.forEach((f,i)=>{const y=1.75+i*0.68;s.addShape(pres.ShapeType.ellipse,{x:4.15
   tx(s,f[1],{x:4.8,y:y-0.02,w:1.1,h:0.5,fontSize:12,bold:true,color:C.text2,valign:'middle'});tx(s,f[2],{x:5.9,y:y-0.02,w:3.6,h:0.55,fontSize:10,color:C.text1,valign:'middle'});});
 s.addShape(pres.ShapeType.roundRect,{x:4.15,y:4.5,w:5.35,h:0.55,fill:{color:C.background2},line:{color:C.background2},rectRadius:0.06});
 tx(s,'当院の手順書と食い違うときは、どちらが正しいかをその都度確かめ、アプリか手順書を直す',{x:4.3,y:4.52,w:5.1,h:0.5,fontSize:10,color:C.text2,valign:'middle'});
-s.addNotes('内容の担保。確認の依頼と反映、印の 3 段階。運用中の報告の流れ。手順書は改訂が追いついていないこともあるので、是々非々で直す。役割分担（看護副部長＝承認、作成者＝修正、師長補佐＝現場の判断）は案なので、口頭で触れる程度に。');
+s.addNotes('内容の担保。確認の依頼と反映、印の 3 段階。運用中の報告の流れ。数は 2026-12-23 時点：指摘 125 件（11 月の締めまで 70、12 月 55）、問題なし 33 項目（印は「専門家が確認（職種・日付）」）。資料待ちの 1 件は一時ペースメーカーの取扱説明書。12 月 22〜23 日に、全 165 項目を最新のガイドライン・添付文書と照らして見直した（作成者が生成 AI と実施。読んで気になった所を資料で確かめた。当院の手順の行は対象外）。確認のあとに本文を直した項目は、印が橙色に変わる（今 34 項目）。手順書は改訂が追いついていないこともあるので、是々非々で直す。役割分担（看護副部長＝承認、作成者＝修正、師長補佐＝現場の判断）は案なので、口頭で触れる程度に。');
 // 7 method: evaluation
 s=pres.addSlide({masterName:'LIGHT',sectionTitle:'方法'});s.addText('方法④　評価の方法',{placeholder:'title'});
 card(s,0.5,1.25,4.4,1.6,'対象と期間','当院 ICU の看護師 26 名（1 年目〜）。12 月から正式運用。運用前アンケート 12/3〜12/18（24 名が回答、92%）、運用後アンケート ○月（運用 1〜2 か月後）');
