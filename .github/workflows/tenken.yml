@@ -1,0 +1,86 @@
+# 自動点検（push のたびに GitHub が回す）
+# 目的：index.html を公開したあと、人や AI が点検を回し忘れても、文法・画面のエラー・直接リンク・計算の結果を確かめる。
+#       あわせて、麻酔科のチェック表とガイドラインの一覧を作り直し、公開ページ（本番）でもリンクが開くかを確かめる。
+# だめだったとき：このリポジトリの持ち主に、GitHub から失敗の知らせ（メール）が届く。Actions のタブで、どの段でだめだったかが見える。
+# 注意：点検がだめでも、公開そのものは止まらない（GitHub Pages は push でそのまま出る）。だめの知らせが来たら、すぐ直す。
+name: 点検
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'vendor/**', 'tools/**', '.github/workflows/**']
+  workflow_dispatch:
+concurrency:
+  group: tenken
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  check:
+    name: 点検と、確認用の資料の作り直し
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 道具を入れる
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.63.0 jsdom qrcode docx
+          npx playwright install --with-deps chromium
+      - name: 公開前と同じ点検（文法・画面のエラー・直接リンク・計算）
+        run: NODE_PATH=$PWD/node_modules bash tools/確認/check.sh
+      - name: 麻酔科のチェック表と、ガイドラインの一覧を作り直す
+        run: |
+          export NODE_PATH=$PWD/node_modules
+          B=/tmp/build
+          node tools/確認/ex2.js index.html /tmp/all.json
+          python3 tools/確認/check_build.py /tmp/all.json $B
+          node tools/確認/qr_build.js $B/data.json $B/qr
+          cp tools/確認/word_build_masuika.js $B/
+          (cd $B && node word_build_masuika.js)
+          cp $B/out/*.docx docs/確認用/麻酔科/
+          cp $B/確認用_数字の行_*.txt docs/確認用/
+          mkdir -p docs/見直し
+          node tools/確認/glist.js index.html docs/見直し/ガイドライン一覧.md
+      - name: 作り直した資料を保存する
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/確認用 docs/見直し
+          if git diff --cached --quiet; then echo "変わりなし"; exit 0; fi
+          git commit -q -m "麻酔科のチェック表を作り直し（自動）"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+  live:
+    name: 公開ページの点検
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 道具を入れる
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 公開ページが新しい版になるのを待つ
+        run: |
+          WANT=$(grep -o "APP_BUILD='[^']*'" index.html)
+          for i in $(seq 1 40); do
+            GOT=$(curl -s "https://koki2983.github.io/icu-tool/index.html?x=$RANDOM" | grep -o "APP_BUILD='[^']*'" || true)
+            [ "$GOT" = "$WANT" ] && { echo "公開ページ：$GOT"; exit 0; }
+            sleep 15
+          done
+          echo "公開ページが新しい版になりません（手元 $WANT ／ 公開 $GOT）"; exit 1
+      - name: 公開ページで直接リンク 12 本を開く
+        run: |
+          export NODE_PATH=$PWD/node_modules
+          for i in 1 2 3; do
+            R=$(timeout 280 node tools/確認/t5.js "https://koki2983.github.io/icu-tool/" | tail -1 || true)
+            echo "t5（$i 回目）：$R"
+            echo "$R" | grep -q "^ok 12 ng 0" && exit 0
+            sleep 30
+          done
+          exit 1
